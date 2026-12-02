@@ -1,27 +1,22 @@
-# Website Review Buku
+# Readora — Website Ulasan Buku Interaktif
 
-Sistem informasi penilaian dan ulasan buku berbasis web. Pengguna dapat mencari buku, melihat informasi buku, lalu memberikan rating dan ulasan setelah membacanya. Konsepnya seperti Goodreads atau Bookmory.
+Sistem informasi penilaian dan ulasan buku berbasis web dengan sistem poin pembaca. Pengguna dapat menjelajahi koleksi buku per genre, mencari buku berdasarkan judul atau penulis, mengatur target bacaan serta genre favorit, dan memberikan rating serta ulasan.
 
+## Fitur
 
-## Fitur 
+### Pengguna
+- Register, login, dan logout
+- Onboarding target bacaan dan pilihan genre favorit
+- Menjelajahi koleksi buku per genre, melihat katalog, serta mencari buku berdasarkan judul atau nama penulis
+- Melihat detail buku, sinopsis, dan rata-rata rating
+- Mengelola status bacaan serta profil pengguna
+- Memberikan rating 1–5, menulis ulasan, mengedit/menghapus ulasan milik sendiri, dan memberi like pada ulasan lain
+- Mendapatkan poin (+10 poin tiap ulasan) dan tingkatan pembaca
 
-Pengguna
+### Admin
+- Menambah, mengubah, dan menghapus data buku
+- Melihat data pengguna dan mengelola ulasan
 
-1. Register, login, dan logout
-2. Melihat katalog dan mencari buku berdasarkan judul atau penulis
-3. Melihat detail buku, sinopsis, dan rata-rata rating
-4. Memberikan rating 1–5 dan menulis review
-5. Mengedit dan menghapus review sendiri
-
-Admin
-
-1. Menambah, mengubah, dan menghapus buku
-2. Melihat daftar pengguna
-3. Mengelola review
-
-
-## Progres
-
-### Tahap 1
-- Setup repository dan struktur folder (branch `feat/init-structure`)
-- Desain database users, books, reviews (branch `feat/database`)
+## Teknologi
+- PHP Native & MySQL / MariaDB
+- HTML & CSS
