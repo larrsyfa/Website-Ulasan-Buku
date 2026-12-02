@@ -11,7 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   bio TEXT NULL,
   reading_goal INT UNSIGNED NULL,
   onboarding_done TINYINT(1) NOT NULL DEFAULT 0
-);
+);user_books
 
 -- Tabel katalog buku
 CREATE TABLE IF NOT EXISTS books (

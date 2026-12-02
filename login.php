@@ -64,13 +64,172 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Review Buku</title>
+    <title>Login - Readora</title>
     <link rel="stylesheet" href="/reviewbuku/assets/css/style.css">
+    <style>
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(800px 420px at 8% -5%, #FFE4EC 0%, transparent 60%),
+                radial-gradient(700px 420px at 100% 105%, #FDE9D2 0%, transparent 60%),
+                var(--bg-blush);
+            background-attachment: fixed;
+            color: var(--cocoa-text);
+        }
+
+        .login-wrap {
+            max-width: 460px;
+            margin: 36px auto 56px;
+            padding: 0 18px;
+        }
+
+        .login-card {
+            background: linear-gradient(160deg, #FFF5F8 0%, #FFE6EE 100%);
+            border: 1.5px solid var(--border-rose);
+            border-radius: 22px;
+            padding: 28px 26px;
+            box-shadow: 0 22px 44px -22px rgba(190, 24, 93, 0.28);
+        }
+
+        .login-title {
+            margin: 4px 0 8px;
+            font-size: 1.65rem;
+            line-height: 1.25;
+            color: var(--cocoa-text);
+        }
+
+        .login-desc {
+            margin: 0 0 20px;
+            font-size: 0.94rem;
+            line-height: 1.55;
+            color: var(--muted-text);
+        }
+
+        .login-alert {
+            background: #FEF2F2;
+            color: #B91C1C;
+            border: 1px solid #FECACA;
+            border-left: 4px solid #B91C1C;
+            padding: 11px 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .login-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+            font-size: 0.88rem;
+            color: var(--cocoa-text);
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border-rose);
+            border-radius: 12px;
+            background-color: #FFFFFF;
+            color: var(--cocoa-text);
+            font: inherit;
+            font-size: 0.95rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .login-input::placeholder {
+            color: #BDAFB5;
+        }
+
+        .login-input:focus {
+            outline: none;
+            background-color: #FFFFFF;
+            border-color: var(--rose-pink);
+            box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.12);
+        }
+
+        /* Menjaga kotak input tetap putih saat autofill browser aktif */
+        .login-input:-webkit-autofill,
+        .login-input:-webkit-autofill:hover,
+        .login-input:-webkit-autofill:focus {
+            -webkit-text-fill-color: var(--cocoa-text);
+            -webkit-box-shadow: 0 0 0 1000px #FFFFFF inset;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        .password-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .login-eye-btn {
+            white-space: nowrap;
+            border: 1px solid #C6DBC9;
+            background: var(--olive-soft);
+            color: var(--olive-sage);
+            border-radius: 12px;
+            padding: 11px 14px;
+            font: inherit;
+            font-size: 0.86rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .login-eye-btn:hover {
+            background: var(--olive-sage);
+            color: #FFFFFF;
+        }
+
+        .login-submit-btn {
+            width: 100%;
+            padding: 13px 16px;
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--rose-pink), var(--rose-dark));
+            color: #FFFFFF;
+            font: inherit;
+            font-weight: bold;
+            font-size: 0.98rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px -8px rgba(219, 39, 119, 0.55);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+        }
+
+        .login-submit-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 24px -8px rgba(219, 39, 119, 0.6);
+        }
+
+        .login-submit-btn:disabled {
+            opacity: 0.7;
+            cursor: wait;
+            transform: none;
+        }
+
+        .login-footer-text {
+            margin: 18px 0 0;
+            text-align: center;
+            font-size: 0.92rem;
+            color: var(--muted-text);
+        }
+
+        .login-footer-text a {
+            color: var(--olive-sage);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .login-footer-text a:hover {
+            text-decoration: underline;
+        }
+    </style>
 </head>
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <a href="/reviewbuku/index.php" class="brand-logo">Review Buku</a>
+            <a href="/reviewbuku/index.php" class="brand-logo">Readora</a>
             <nav class="nav-links">
                 <a href="/reviewbuku/index.php" class="nav-link">Beranda</a>
                 <a href="/reviewbuku/books.php" class="nav-link">Semua Buku</a>
@@ -79,54 +238,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </header>
 
-    <main class="container" style="max-width: 460px;">
-        <article class="detail-card">
-            <span class="book-badge">Masuk Akun</span>
-            <h1 class="hero-title" style="font-size: 1.5rem; margin-top: 8px;">Selamat Datang Kembali</h1>
-            <p class="book-sinopsis" style="-webkit-line-clamp: unset; overflow: visible; margin-bottom: 16px;">
+    <main class="login-wrap">
+        <article class="login-card">
+            <h1 class="login-title">Selamat Datang Kembali</h1>
+            <p class="login-desc">
                 Masuk untuk menulis ulasan, memberi suka, mengumpulkan poin, dan mengelola profil bacamu.
             </p>
 
             <?php if ($error !== ''): ?>
-                <div class="alert-error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="login-alert" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
 
             <form method="POST" action="/reviewbuku/login.php" id="loginForm">
-                <label for="email" style="display: block; margin-bottom: 6px; font-weight: bold;">Email</label>
+                <label for="email" class="login-label">Email</label>
                 <input
                     type="email"
                     id="email"
                     name="email"
-                    class="form-control"
+                    class="login-input"
                     placeholder="nama@email.com"
                     value="<?= htmlspecialchars($_POST['email'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                    autocomplete="email"
                     required
                     autofocus
-                    style="margin-bottom: 12px;"
+                    style="margin-bottom: 14px;"
                 >
 
-                <label for="password" style="display: block; margin-bottom: 6px; font-weight: bold;">Password</label>
-                <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 16px;">
+                <label for="password" class="login-label">Password</label>
+                <div class="password-row">
                     <input
                         type="password"
                         id="password"
                         name="password"
-                        class="form-control"
+                        class="login-input"
                         placeholder="Masukkan password"
+                        autocomplete="current-password"
                         required
                     >
-                    <button type="button" id="togglePassword" class="btn-secondary" style="white-space: nowrap;">
+                    <button type="button" id="togglePassword" class="login-eye-btn">
                         Lihat
                     </button>
                 </div>
 
-                <button type="submit" id="submitLoginBtn" class="btn-primary" style="width: 100%;">
+                <button type="submit" id="submitLoginBtn" class="login-submit-btn">
                     Login
                 </button>
             </form>
 
-            <p class="book-sinopsis" style="-webkit-line-clamp: unset; overflow: visible; margin-top: 16px; text-align: center;">
-                Belum punya akun? <a href="/reviewbuku/register.php" class="reviewer-link">Daftar di sini</a>
+            <p class="login-footer-text">
+                Belum punya akun? <a href="/reviewbuku/register.php">Daftar di sini</a>
             </p>
         </article>
     </main>

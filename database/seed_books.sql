@@ -20,332 +20,106 @@ CREATE TABLE IF NOT EXISTS review_likes (
 
 USE reviewbuku;
 
-INSERT INTO books (
-  judul,
-  penulis,
-  genre,
-  sinopsis,
-  cover,
-  jumlah_halaman,
-  tahun_terbit,
-  penerbit
-) VALUES
--- 1. Historical Fiction
-(
-  'Laskar Pelangi',
-  'Andrea Hirata',
-  'Historical Fiction',
-  'Mengisahkan perjalanan sepuluh anak dari keluarga kurang mampu yang menempuh pendidikan di sebuah sekolah Muhammadiyah di Pulau Belitung dengan segala keterbatasan sarana dan fasilitas. Di tengah ancaman penutupan sekolah, kehadiran seorang guru yang berdedikasi serta semangat persahabatan dan mimpi besar mereka menjadi penggerak utama cerita.',
-  NULL,
-  529,
-  2005,
-  'Bentang Pustaka'
-),
-(
-  'Cantik Itu Luka',
-  'Eka Kurniawan',
-  'Historical Fiction',
-  'Menelusuri kisah lintas generasi di kota fiktif Halimunda yang memadukan nuansa realisme magis, sejarah kolonialisme, dan pergulatan batin para tokohnya. Cerita bermula dari sosok Dewi Ayu dan berlanjut ke anak-anak serta cucunya, memperlihatkan bagaimana luka sejarah, prasangka sosial, dan takdir keluarga saling memengaruhi.',
-  NULL,
-  504,
-  2002,
-  'Gramedia Pustaka Utama'
-),
-(
-  'Gadis Kretek',
-  'Ratih Kumala',
-  'Historical Fiction',
-  'Berlatar perjalanan industri kretek di Indonesia pada masa lalu hingga masa kini, novel ini merangkai kisah cinta, rahasia keluarga, dan jejak seorang perajin saus kretek berbakat bernama Jeng Yah. Pencarian atas sosok di balik resep istimewa tersebut membuka kembali benang merah masa lalu yang sempat tersembunyi.',
-  NULL,
-  376,
-  2012,
-  'Gramedia Pustaka Utama'
-),
+-- Opsional: aktifkan baris di bawah ini jika ingin membersihkan data lama sebelum memasukkan 80 buku baru
+-- SET FOREIGN_KEY_CHECKS = 0;
+-- TRUNCATE TABLE review_likes;
+-- TRUNCATE TABLE reviews;
+-- TRUNCATE TABLE books;
+-- SET FOREIGN_KEY_CHECKS = 1;
 
--- 2. Romance
-(
-  'Ayat-Ayat Cinta',
-  'Habiburrahman El Shirazy',
-  'Romance',
-  'Mengikuti perjalanan Fahri, mahasiswa asal Indonesia yang menempuh studi pascasarjana di Universitas Al-Azhar, Mesir, dengan memegang teguh nilai keimanan dan kepedulian sosial. Di tengah kesibukan akademik dan kehidupan perantauan, Fahri dihadapkan pada dinamika perasaan, kesalahpahaman, serta ujian pernikahan dan keteguhan hati.',
-  NULL,
-  419,
-  2004,
-  'Republika'
-),
-(
-  'Dilan: Dia adalah Dilanku Tahun 1990',
-  'Pidi Baiq',
-  'Romance',
-  'Dikisahkan melalui sudut pandang kenangan Milea tentang pertemuannya dengan Dilan, siswa SMA di Bandung pada tahun 1990. Dengan gaya bertutur yang santai, puitis, dan penuh kejutan, Dilan mendekati Milea lewat cara-cara unik yang perlahan menumbuhkan kedekatan emosional di tengah dinamika masa remaja.',
-  NULL,
-  348,
-  2014,
-  'Pastel Books'
-),
-(
-  'Hujan',
-  'Tere Liye',
-  'Romance',
-  'Berlatar dunia masa depan ketika teknologi dan perubahan iklim ekstrem mengubah kehidupan manusia, novel ini mengikuti perjalanan Lail dan Esok yang dipertemukan oleh bencana besar. Keduanya menjalani proses pendewasaan, kehilangan, dan pencarian makna keikhlasan sambil belajar berdamai dengan kenangan masa lalu.',
-  NULL,
-  320,
-  2016,
-  'Gramedia Pustaka Utama'
-),
+INSERT INTO books (judul, penulis, genre, tahun_terbit, jumlah_halaman, penerbit, sinopsis, cover) VALUES
+-- 1. FANTASY (10 buku)
+('The Hobbit', 'J.R.R. Tolkien', 'Fantasy', 1937, 310, 'George Allen & Unwin', 'Perjalanan tak terduga Bilbo Baggins bersama sekelompok kurcaci untuk merebut kembali harta karun yang dijaga naga Smaug.', NULL),
+('Harry Potter and the Sorcerer''s Stone', 'J.K. Rowling', 'Fantasy', 1997, 309, 'Bloomsbury', 'Anak yatim piatu yang baru mengetahui dirinya penyihir memulai tahun pertamanya di sekolah sihir Hogwarts.', NULL),
+('A Game of Thrones', 'George R.R. Martin', 'Fantasy', 1996, 694, 'Bantam Spectra', 'Perebutan takhta besi di Westeros memanas di tengah intrik keluarga bangsawan dan ancaman musim dingin panjang.', NULL),
+('The Name of the Wind', 'Patrick Rothfuss', 'Fantasy', 2007, 662, 'DAW Books', 'Kisah hidup Kvothe, musisi dan penyihir legendaris yang menceritakan masa lalunya dari pengembara hingga murid akademi sihir.', NULL),
+('Mistborn: The Final Empire', 'Brandon Sanderson', 'Fantasy', 2006, 541, 'Tor Books', 'Di dunia abu tempat penguasa abadi berkuasa, sekelompok pencuri merencanakan kudeta mustahil.', NULL),
+('Percy Jackson & The Olympians: The Lightning Thief', 'Rick Riordan', 'Fantasy', 2005, 377, 'Miramax Books', 'Remaja modern menyadari dirinya adalah anak dewa Yunani dan harus menemukan petir Zeus yang hilang.', NULL),
+('The Priory of the Orange Tree', 'Samantha Shannon', 'Fantasy', 2019, 848, 'Bloomsbury', 'Di dunia yang terbelah antara timur dan barat, naga dan rahasia kuno mengancam peradaban.', NULL),
+('Bumi', 'Tere Liye', 'Fantasy', 2014, 440, 'Gramedia Pustaka Utama', 'Raib, gadis biasa dengan kemampuan menghilang, terseret ke dunia paralel bersama Seli dan Ali.', NULL),
+('The Way of Kings', 'Brandon Sanderson', 'Fantasy', 2010, 1007, 'Tor Books', 'Di dunia Roshar yang dilanda badai dahsyat, seorang mantan budak, bangsawan, dan sarjana muda terhubung dalam perang kuno.', NULL),
+('Six of Crows', 'Leigh Bardugo', 'Fantasy', 2015, 465, 'Henry Holt and Co.', 'Enam orang buangan dengan keahlian berbahaya bersatu menjalankan misi pencurian mustahil demi imbalan besar.', NULL),
 
--- 3. Fantasy
-(
-  'Bumi',
-  'Tere Liye',
-  'Fantasy',
-  'Menceritakan Raib, remaja berusia lima belas tahun yang tampak seperti pelajar biasa namun memiliki kemampuan istimewa menghilang ketika marah atau berada dalam situasi tertentu. Bersama dua sahabatnya, Seli dan Ali, Raib terseret ke petualangan lintas dimensi dan dunia paralel yang penuh keajaiban serta ancaman baru.',
-  NULL,
-  440,
-  2014,
-  'Gramedia Pustaka Utama'
-),
-(
-  'Bulan',
-  'Tere Liye',
-  'Fantasy',
-  'Melanjutkan petualangan Raib, Seli, dan Ali setelah pengalaman mereka di dunia paralel sebelumnya. Kali ini mereka diajak melakukan perjalanan diplomatik dan petualangan ke klan Bulan dengan budaya, teknologi, dan tantangan yang berbeda, sambil menguji kerja sama serta keberanian mereka.',
-  NULL,
-  400,
-  2015,
-  'Gramedia Pustaka Utama'
-),
-(
-  'Matahari',
-  'Tere Liye',
-  'Fantasy',
-  'Bagian ketiga dalam rangkaian petualangan Raib, Seli, dan Ali yang membawa mereka menyingkap rahasia lebih dalam tentang klan Matahari dan kekuatan yang tersembunyi. Konflik yang semakin besar menuntut ketangguhan mental, persahabatan, serta keputusan penting dari tiap tokohnya.',
-  NULL,
-  400,
-  2016,
-  'Gramedia Pustaka Utama'
-),
+-- 2. SCIENCE FICTION (10 buku)
+('Dune', 'Frank Herbert', 'Science Fiction', 1965, 412, 'Chilton Books', 'Perebutan kendali atas planet gurun Arrakis yang menjadi satu-satunya sumber zat rempah paling berharga di alam semesta.', NULL),
+('Project Hail Mary', 'Andy Weir', 'Science Fiction', 2021, 476, 'Ballantine Books', 'Seorang ilmuwan terbangun di kapal luar angkasa tanpa ingatan awal dan harus menyelamatkan Bumi dari kepunahan.', NULL),
+('The Martian', 'Andy Weir', 'Science Fiction', 2011, 369, 'Crown Publishing', 'Astronot yang tertinggal sendirian di Mars harus bertahan hidup menggunakan logika, sains, dan persediaan terbatas.', NULL),
+('Neuromancer', 'William Gibson', 'Science Fiction', 1984, 271, 'Ace Books', 'Seorang peretas data direkrut untuk misi berisiko tinggi di jaringan siber masa depan yang gelap.', NULL),
+('Foundation', 'Isaac Asimov', 'Science Fiction', 1951, 244, 'Gnome Press', 'Ilmuwan memprediksi jatuhnya Kekaisaran Galaksi dan membangun lembaga penjaga pengetahuan.', NULL),
+('Ender''s Game', 'Orson Scott Card', 'Science Fiction', 1985, 324, 'Tor Books', 'Anak-anak berbakat dilatih di sekolah luar angkasa untuk menghadapi ancaman invasi alien.', NULL),
+('The Left Hand of Darkness', 'Ursula K. Le Guin', 'Science Fiction', 1969, 286, 'Ace Books', 'Utusan kemanusiaan dikirim ke planet bersalju Winter untuk menjalin diplomasi lintas budaya.', NULL),
+('Dark Matter', 'Blake Crouch', 'Science Fiction', 2016, 342, 'Crown', 'Seorang fisikawan diculik dan terbangun di kehidupan lain yang tidak pernah ia pilih.', NULL),
+('The Three-Body Problem', 'Cixin Liu', 'Science Fiction', 2008, 400, 'Tor Books', 'Kontak rahasia dari era Revolusi Kebudayaan Tiongkok memicu ancaman invasi peradaban alien ke Bumi.', NULL),
+('Ready Player One', 'Ernest Cline', 'Science Fiction', 2011, 374, 'Crown Publishing', 'Di dunia masa depan yang suram, remaja berburu telur paskah digital di dunia realitas virtual OASIS demi warisan raksasa.', NULL),
 
--- 4. Fiction
-(
-  'Negeri 5 Menara',
-  'Ahmad Fuadi',
-  'Fiction',
-  'Mengisahkan Alif yang harus merantau jauh dari Sumatera Barat ke Pondok Madani di Ponorogo untuk melanjutkan pendidikan. Di lingkungan pesantren yang disiplin, ia bersama lima sahabat dari berbagai daerah menyusun mimpi besar melalui semboyan man jadda wajada dan saling menguatkan melewati kerasnya proses belajar.',
-  NULL,
-  424,
-  2009,
-  'Gramedia Pustaka Utama'
-),
-(
-  'Sang Pemimpi',
-  'Andrea Hirata',
-  'Fiction',
-  'Melanjutkan kisah perjuangan Ikal, Arai, dan Jimbron yang tumbuh dalam keterbatasan ekonomi di Belitong namun memiliki ambisi besar untuk mengubah nasib. Novel ini menyoroti semangat persaudaraan, kerasnya bekerja paruh waktu, serta tekad menempuh pendidikan tinggi hingga ke luar negeri.',
-  NULL,
-  292,
-  2006,
-  'Bentang Pustaka'
-),
-(
-  'Orang-Orang Proyek',
-  'Ahmad Tohari',
-  'Fiction',
-  'Menghadirkan potret realitas sosial dan moralitas di balik pelaksanaan sebuah proyek pembangunan infrastruktur daerah. Tokoh utamanya berhadapan dengan dilema antara idealisme profesional, tekanan birokrasi, dan praktik penyimpangan yang menguji integritas diri.',
-  NULL,
-  340,
-  1995,
-  'Yayasan Obor Indonesia'
-),
+-- 3. DYSTOPIAN (10 buku)
+('1984', 'George Orwell', 'Dystopian', 1949, 328, 'Secker & Warburg', 'Di bawah pengawasan totaliter Partai dan Big Brother, kebebasan berpikir dan fakta dimanipulasi setiap hari.', NULL),
+('Fahrenheit 451', 'Ray Bradbury', 'Dystopian', 1953, 158, 'Ballantine Books', 'Di masyarakat yang melarang buku, petugas pemadam kebakaran bertugas membakar bacaan hingga muncul perlawanan.', NULL),
+('The Hunger Games', 'Suzanne Collins', 'Dystopian', 2008, 374, 'Scholastic Press', 'Katniss Everdeen mengajukan diri menggantikan adiknya dalam ajang pertarungan mematikan siaran langsung Capitol.', NULL),
+('Brave New World', 'Aldous Huxley', 'Dystopian', 1932, 268, 'Chatto & Windus', 'Masyarakat modern yang dikondisikan secara genetik dan hiburan instan kehilangan kedalaman emosi dan kebebasan.', NULL),
+('The Handmaid''s Tale', 'Margaret Atwood', 'Dystopian', 1985, 311, 'McClelland and Stewart', 'Di rezim teokratis baru, perempuan kehilangan hak dasar dan dibagi berdasarkan peran sosial yang ketat.', NULL),
+('Divergent', 'Veronica Roth', 'Dystopian', 2011, 487, 'Katherine Tegen Books', 'Masyarakat terbagi menjadi lima faksi berdasarkan sifat utama, dan pilihan faksi menentukan nasib seseorang.', NULL),
+('The Maze Runner', 'James Dashner', 'Dystopian', 2009, 375, 'Delacorte Press', 'Sekelompok remaja terjebak di tengah labirin raksasa yang terus berubah sambil mencari jalan keluar.', NULL),
+('Never Let Me Go', 'Kazuo Ishiguro', 'Dystopian', 2005, 288, 'Faber and Faber', 'Kenangan masa kecil di asrama terpencil perlahan mengungkap kebenaran pahit tentang masa depan para muridnya.', NULL),
+('The Giver', 'Lois Lowry', 'Dystopian', 1993, 240, 'Houghton Mifflin', 'Di komunitas yang tampak sempurna tanpa rasa sakit maupun pilihan, seorang anak dipilih menyimpan seluruh ingatan masa lalu.', NULL),
+('Station Eleven', 'Emily St. John Mandel', 'Dystopian', 2014, 333, 'Alfred A. Knopf', 'Setelah pandemi meruntuhkan peradaban modern, kelompok seniman keliling menjaga seni dan kemanusiaan tetap hidup.', NULL),
 
--- 5. Mystery & Thriller
-(
-  'Laut Bercerita (Edisi Khusus)',
-  'Leila S. Chudori',
-  'Mystery & Thriller',
-  'Mengangkat ketegangan investigasi batin dan pencarian jejak para aktivis mahasiswa yang hilang pada tahun 1998. Melalui sudut pandang keluarga yang ditinggalkan dan sahabat seperjuangan, cerita menyusun potongan ingatan serta misteri nasib para korban di tengah bayang-bayang represi.',
-  NULL,
-  379,
-  2017,
-  'Kepustakaan Populer Gramedia'
-),
-(
-  'Aroma Karsa',
-  'Dee Lestari',
-  'Mystery & Thriller',
-  'Berpusat pada pencarian pusaka botani mistis bernama Puspa Karsa yang diyakini menyimpan kekuatan luar biasa terkait indra penciuman. Perjalanan menelusuri jejak legenda, rahasia keluarga, dan intrik pihak-pihak yang memburu pusaka tersebut menghadirkan ketegangan serta teka-teki berlapis.',
-  NULL,
-  720,
-  2018,
-  'Bentang Pustaka'
-),
-(
-  'Rindu',
-  'Tere Liye',
-  'Mystery & Thriller',
-  'Berlatar perjalanan panjang kapal uap lintas samudra menuju Tanah Suci pada masa kolonial yang menampung beragam penumpang dengan latar belakang berbeda. Di balik rutinitas pelayaran, tersimpan rahasia masa lalu, konflik batin, dan misteri dendam yang perlahan terungkap sepanjang perjalanan.',
-  NULL,
-  544,
-  2014,
-  'Republika'
-),
+-- 4. ACTION & ADVENTURE (10 buku)
+('Treasure Island', 'Robert Louis Stevenson', 'Action & Adventure', 1883, 292, 'Cassell & Co.', 'Peta harta karun bajak laut membawa Jim Hawkins ke pelayaran penuh pengkhianatan dan petualangan laut lepas.', NULL),
+('The Count of Monte Cristo', 'Alexandre Dumas', 'Action & Adventure', 1844, 1276, 'Chapman and Hall', 'Pengkhianatan mengubah pelaut muda menjadi sosok misterius yang menyusun rencana pembalasan terukur.', NULL),
+('Life of Pi', 'Yann Martel', 'Action & Adventure', 2001, 319, 'Knopf Canada', 'Setelah kapal karam di Samudra Pasifik, seorang remaja terombang-ambing di sekoci bersama seekor harimau Benggala.', NULL),
+('Into the Wild', 'Jon Krakauer', 'Action & Adventure', 1996, 207, 'Villard Books', 'Perjalanan nyata Christopher McCandless meninggalkan harta dan kehidupan kota menuju pedalaman Alaska.', NULL),
+('Jurassic Park', 'Michael Crichton', 'Action & Adventure', 1990, 399, 'Alfred A. Knopf', 'Taman hiburan dinosaurus hasil rekayasa genetika berubah menjadi krisis penyelamatan diri saat sistem keamanan gagal.', NULL),
+('The Lost City of Z', 'David Grann', 'Action & Adventure', 2009, 339, 'Doubleday', 'Obsesi penjelajah mencari kota kuno hilang di hutan Amazon yang menelan banyak ekspedisi.', NULL),
+('Shogun', 'James Clavell', 'Action & Adventure', 1975, 1152, 'Atheneum Books', 'Navigator Inggris terdampar di Jepang feodal dan terlibat dalam percaturan politik para penguasa perang.', NULL),
+('King Solomon''s Mines', 'H. Rider Haggard', 'Action & Adventure', 1885, 259, 'Cassell & Co.', 'Ekspedisi melintasi padang pasir dan pegunungan terjal demi mencari jejak saudara yang hilang serta tambang kuno.', NULL),
+('The Three Musketeers', 'Alexandre Dumas', 'Action & Adventure', 1844, 700, 'Baudry', 'Pemuda bernama d''Artagnan bergabung dengan tiga musketeer legendaris demi melindungi kehormatan kerajaan Prancis.', NULL),
+('The Call of the Wild', 'Jack London', 'Action & Adventure', 1903, 232, 'Macmillan', 'Anjing peliharaan bernama Buck diculik dan harus bertahan hidup di alam liar Yukon pada masa demam emas.', NULL),
 
--- 6. Comedy
-(
-  'Kambing Jantan: Sebuah Catatan Harian Pelajar Bodoh',
-  'Raditya Dika',
-  'Comedy',
-  'Mengangkat catatan keseharian penuh kelucuan dan kejujuran absurd tentang pengalaman kuliah di luar negeri, hubungan jarak jauh, serta kebiasaan sehari-hari yang serba canggung. Gaya humor observasionalnya membuat situasi sehari-hari yang sederhana terasa menghibur dan mudah diikuti.',
-  NULL,
-  220,
-  2005,
-  'GagasMedia'
-),
-(
-  'Cinta Brontosaurus',
-  'Raditya Dika',
-  'Comedy',
-  'Kumpulan cerita pendek bergaya komedi satir yang mengulas kisah percintaan, patah hati, dan keanehan karakter manusia dalam kehidupan sehari-hari. Tiap cerita dikemas ringan dengan sindiran jenaka terhadap klise romansa dan tingkah laku tokohnya.',
-  NULL,
-  180,
-  2006,
-  'GagasMedia'
-),
-(
-  'Manusia Setengah Salmon',
-  'Raditya Dika',
-  'Comedy',
-  'Menghadirkan refleksi komedi tentang proses beranjak dewasa, pindah rumah, dan cara berdamai dengan perubahan hidup yang tidak selalu sesuai rencana. Lewat anekdot keseharian yang kocak, buku ini memadukan tawa dengan perenungan ringan soal fase transisi.',
-  NULL,
-  248,
-  2011,
-  'GagasMedia'
-),
+-- 5. ROMANCE (10 buku)
+('Pride and Prejudice', 'Jane Austen', 'Romance', 1813, 279, 'T. Egerton', 'Kesalahpahaman, gengsi, dan perbedaan kelas sosial mewarnai dinamika Elizabeth Bennet dan Mr. Darcy.', NULL),
+('Me Before You', 'Jojo Moyes', 'Romance', 2012, 369, 'Pamela Dorman Books', 'Pertemuan tak terduga antara Lou Clark dan Will Traynor perlahan mengubah cara pandang keduanya tentang hidup.', NULL),
+('The Hating Game', 'Sally Thorne', 'Romance', 2016, 371, 'William Morrow', 'Persaingan kantor yang penuh adu mulut cerdas perlahan bergeser menjadi ketertarikan yang sulit disangkal.', NULL),
+('Beach Read', 'Emily Henry', 'Romance', 2020, 361, 'Berkley Books', 'Dua penulis dengan gaya bertolak belakang saling menantang menulis genre lawan mereka selama musim panas.', NULL),
+('Red, White & Royal Blue', 'Casey McQuiston', 'Romance', 2019, 421, 'St. Martin''s Griffin', 'Hubungan tak terduga antara putra Presiden Amerika Serikat dan pangeran Inggris memicu sorotan publik global.', NULL),
+('Norwegian Wood', 'Haruki Murakami', 'Romance', 1987, 296, 'Kodansha', 'Kisah cinta, kehilangan, dan pencarian jati diri mahasiswa di Tokyo akhir era 1960-an.', NULL),
+('Dear Eleanor', 'Pheobe Stone', 'Romance', 2010, 290, 'Arthur A. Levine Books', 'Dua sahabat remaja melakukan perjalanan lintas negara sambil mengejar harapan dan makna kedewasaan.', NULL),
+('Dilan: Dia adalah Dilanku Tahun 1990', 'Pidi Baiq', 'Romance', 2014, 332, 'Pastel Books', 'Kisah pendekatan unik dan penuh canda Dilan kepada Milea di lingkungan sekolah Bandung tahun 1990.', NULL),
+('The Notebook', 'Nicholas Sparks', 'Romance', 1996, 214, 'Warner Books', 'Kisah cinta abadi Noah dan Allie yang diuji oleh perbedaan status sosial, perpisahan perang, dan ingatan yang memudar.', NULL),
+('Hujan', 'Tere Liye', 'Romance', 2016, 320, 'Gramedia Pustaka Utama', 'Pertemuan Lail dan Esok setelah bencana besar melahirkan kisah pendewasaan, kehilangan, dan keikhlasan di masa depan.', NULL),
 
--- 7. Self-Improvement
-(
-  'Atomic Habits',
-  'James Clear',
-  'Self-Improvement',
-  'Membahas bagaimana perubahan kecil yang dilakukan secara konsisten setiap hari dapat menghasilkan dampak besar dalam jangka panjang. Buku ini menguraikan mekanisme terbentuknya kebiasaan—mulai dari isyarat, hasrat, respons, hingga ganjaran—serta strategi praktis membangun kebiasaan baik dan menghentikan kebiasaan buruk.',
-  NULL,
-  320,
-  2018,
-  'Gramedia Pustaka Utama'
-),
-(
-  'Pengembangan Diri',
-  'Dadang Sanjaya Atmaja',
-  'Self-Improvement',
-  'Menyajikan panduan praktis untuk mengenali potensi diri, mengatur arah tujuan hidup, dan meningkatkan kualitas kinerja pribadi maupun profesional. Pembahasannya menekankan langkah-langkah terukur agar pembaca dapat membangun kemandirian, disiplin, serta kesiapan menghadapi tantangan.',
-  NULL,
-  223,
-  2025,
-  'PT Kimhsafi Alung Cipta'
-),
-(
-  'Berani Tidak Disukai',
-  'Ichiro Kishimi & Fumitake Koga',
-  'Self-Improvement',
-  'Dikemas dalam bentuk dialog antara seorang pemuda dan seorang filsuf berdasarkan psikologi Adlerian, buku ini membahas kebebasan individu dari beban masa lalu dan ekspektasi orang lain. Pembaca diajak memahami tanggung jawab atas pilihan sendiri, relasi sehat, serta keberanian menjalani hidup saat ini.',
-  NULL,
-  350,
-  2019,
-  'Gramedia Pustaka Utama'
-),
+-- 6. MYSTERY & THRILLER (10 buku)
+('Gone Girl', 'Gillian Flynn', 'Mystery & Thriller', 2012, 422, 'Crown Publishing', 'Hilangnya Amy pada hari ulang tahun pernikahan kelima membuat sang suami menjadi sorotan utama dan penuh kejanggalan.', NULL),
+('The Girl with the Dragon Tattoo', 'Stieg Larsson', 'Mystery & Thriller', 2005, 465, 'Norstedts Förlag', 'Jurnalis dan peretas tangguh bekerja sama mengungkap misteri hilangnya anggota keluarga kaya puluhan tahun lalu.', NULL),
+('And Then There Were None', 'Agatha Christie', 'Mystery & Thriller', 1939, 272, 'Collins Crime Club', 'Sepuluh orang asing diundang ke pulau terpencil dan satu per satu menghadapi tuduhan masa lalu yang mematikan.', NULL),
+('The Silent Patient', 'Alex Michaelides', 'Mystery & Thriller', 2019, 325, 'Celadon Books', 'Pelukis terkenal membisu setelah peristiwa penembakan, dan seorang psikoterapis bertekad mengungkap alasannya.', NULL),
+('Sharp Objects', 'Gillian Flynn', 'Mystery & Thriller', 2006, 254, 'Shaye Areheart Books', 'Reporter kembali ke kota asalnya untuk meliput kasus hilangnya gadis-gadis dan menghadapi luka keluarganya sendiri.', NULL),
+('Big Little Lies', 'Liane Moriarty', 'Mystery & Thriller', 2014, 460, 'Amy Einhorn Books', 'Kehidupan tampak sempurna para orang tua di sekolah pesisir menyimpan rahasia dan ketegangan yang memuncak.', NULL),
+('Gadis Kretek', 'Ratih Kumala', 'Mystery & Thriller', 2012, 276, 'Gramedia Pustaka Utama', 'Pencarian jejak masa lalu keluarga industri kretek mengungkap rahasia cinta, ambisi, dan sejarah yang tersembunyi.', NULL),
+('Aroma Karsa', 'Dee Lestari', 'Mystery & Thriller', 2018, 712, 'Bentang Pustaka', 'Ketajaman indra penciuman membawa penelusuran menuju misteri pusaka botani dan rahasia keluarga.', NULL),
+('Murder on the Orient Express', 'Agatha Christie', 'Mystery & Thriller', 1934, 256, 'Collins Crime Club', 'Detektif Hercule Poirot menyelidiki pembunuhan misterius di dalam kereta mewah yang terjebak badai salju.', NULL),
+('The Da Vinci Code', 'Dan Brown', 'Mystery & Thriller', 2003, 489, 'Doubleday', 'Pembunuhan kurator Museum Louvre menyeret seorang profesor simbologi dalam perburuan sandi dan rahasia sejarah kuno.', NULL),
 
--- 8. Philosophy
-(
-  'Filosofi Teras',
-  'Henry Manampiring',
-  'Philosophy',
-  'Memperkenalkan ajaran filsafat Stoa dengan bahasa yang membumi dan relevan untuk keseharian modern. Buku ini menjelaskan cara membedakan hal yang berada dalam kendali diri dan yang di luar kendali, sehingga membantu pembaca mengelola emosi negatif serta menjaga ketenangan batin.',
-  NULL,
-  344,
-  2018,
-  'Kompas'
-),
-(
-  'Dunia Sophie',
-  'Jostein Gaarder',
-  'Philosophy',
-  'Mengikuti kisah Sophie, seorang gadis remaja yang mulai menerima surat-surat misterius berisi pertanyaan mendasar tentang kehidupan dan keberadaan manusia. Melalui bimbingan korespondensi tersebut, pembaca diajak menelusuri sejarah pemikiran filsafat Barat dari zaman kuno hingga modern dengan alur cerita yang hidup.',
-  NULL,
-  800,
-  1996,
-  'Mizan'
-),
-(
-  'Pengantar Filsafat: Aku Mengerti Membangun Diri',
-  'Abu Amar',
-  'Philosophy',
-  'Mengulas konsep-konsep dasar filsafat sebagai sarana melatih cara berpikir kritis, reflektif, dan terstruktur dalam memahami realitas. Buku ini mengaitkan gagasan kefilsafatan dengan proses pembentukan karakter dan kesadaran diri dalam kehidupan sehari-hari.',
-  NULL,
-  346,
-  2026,
-  'Asta Cipta Mandiri'
-),
+-- 7. HORROR (10 buku)
+('The Shining', 'Stephen King', 'Horror', 1977, 447, 'Doubleday', 'Terisolasi di hotel pegunungan saat musim dingin, keluarga kecil menghadapi teror psikologis dan kekuatan gaib.', NULL),
+('Dracula', 'Bram Stoker', 'Horror', 1897, 418, 'Archibald Constable and Co.', 'Ancaman makhluk penghisap darah dari Transilvania menyebar ke Inggris dan memicu perburuan menegangkan.', NULL),
+('Bird Box', 'Josh Malerman', 'Horror', 2014, 262, 'Ecco Press', 'Entitas misterius membuat siapa pun yang melihatnya kehilangan akal, memaksa manusia bertahan dengan mata tertutup.', NULL),
+('Mexican Gothic', 'Silvia Moreno-Garcia', 'Horror', 2020, 301, 'Del Rey', 'Perempuan muda mengunjungi rumah megah terpencil di Meksiko dan menemukan rahasia kelam keluarga tuan rumah.', NULL),
+('The Haunting of Hill House', 'Shirley Jackson', 'Horror', 1959, 246, 'Viking Press', 'Peneliti dan beberapa tamu menginap di rumah tua berhantu yang perlahan menguji kewarasan mereka.', NULL),
+('It', 'Stephen King', 'Horror', 1986, 1138, 'Viking Press', 'Sekelompok anak di kota kecil menghadapi teror entitas kuno yang kembali muncul setiap siklus puluhan tahun.', NULL),
+('Janur Ireng', 'SimpleMan', 'Horror', 2023, 272, 'KawahMedia', 'Konflik keluarga dan ilmu hitam berujung pada kutukan yang mengancam nyawa keturunannya.', NULL),
+('Sewu Dino', 'SimpleMan', 'Horror', 2022, 232, 'KawahMedia', 'Perjanjian mistis ribuan hari menyeret perawat muda ke ritual gaib penuh bahaya di pelosok.', NULL),
+('Frankenstein', 'Mary Shelley', 'Horror', 1818, 280, 'Lackington, Hughes, Harding, Mavor & Jones', 'Ambisi ilmuwan muda menciptakan kehidupan baru berujung tragedi ketika makhluk ciptaannya ditolak oleh dunia.', NULL),
+('Pet Sematary', 'Stephen King', 'Horror', 1983, 374, 'Doubleday', 'Pemakaman misterius di balik hutan menyimpan kekuatan gelap yang mampu membangkitkan kematian dengan harga mengerikan.', NULL),
 
--- 9. Biography & Memoir
-(
-  'Chairul Tanjung: Si Anak Singkong',
-  'Chairul Tanjung',
-  'Biography & Memoir',
-  'Menceritakan perjalanan hidup dan jatuh bangun Chairul Tanjung sejak masa kecil hingga menempuh pendidikan tinggi dan membangun jejaring usaha. Kisah ini menyoroti kerja keras, ketangguhan menghadapi keterbatasan ekonomi, serta pelajaran kepemimpinan dari pengalaman nyata.',
-  NULL,
-  420,
-  2012,
-  'Kompas'
-),
-(
-  'Habibie & Ainun',
-  'Bacharuddin Jusuf Habibie',
-  'Biography & Memoir',
-  'Menuturkan kisah perjalanan hidup B.J. Habibie bersama istrinya, Hasri Ainun Habibie, mulai dari masa muda, studi dan karier di Jerman, hingga pengabdian bagi bangsa. Memoar ini menyoroti cinta, saling pengertian, serta keteguhan mendampingi satu sama lain dalam berbagai fase kehidupan.',
-  NULL,
-  323,
-  2010,
-  'The Habibie Center'
-),
-(
-  'Rumi: Biografi Spiritual dan Pemikiran',
-  'Haidar Bagir',
-  'Biography & Memoir',
-  'Menguraikan riwayat hidup, konteks zaman, dan pokok pemikiran Jalaluddin Rumi yang dikenal luas lewat karya sastra dan spiritualitasnya. Buku ini membantu pembaca memahami makna cinta, pencarian kebenaran, serta dimensi batin dalam karya-karya Rumi.',
-  NULL,
-  320,
-  2018,
-  'Mizan'
-),
-
--- 10. Business & Entrepreneurship
-(
-  'Siap Menjadi StudentPreneur',
-  'Rizal Fikri & Ferrial Pondrafi',
-  'Business & Entrepreneurship',
-  'Mengangkat kisah dan panduan praktis memulai wirausaha sejak masih berstatus pelajar atau mahasiswa dengan memanfaatkan peluang serta perkembangan teknologi digital. Buku ini mengulas pengalaman menghadapi kegagalan, membaca peluang pasar, dan mengelola usaha pada tahap awal.',
-  NULL,
-  173,
-  2016,
-  'Metagraf'
-),
-(
-  'The Lean Startup',
-  'Eric Ries',
-  'Business & Entrepreneurship',
-  'Menjelaskan pendekatan membangun produk dan bisnis baru melalui eksperimen cepat, pengukuran berbasis data, serta pembelajaran berkelanjutan dari umpan balik pelanggan. Konsep seperti produk minimum layak pakai (MVP) dan validasi hipotesis digunakan untuk mengurangi pemborosan sumber daya.',
-  NULL,
-  336,
-  2011,
-  'Crown Business'
-),
-(
-  'Zero to One',
-  'Peter Thiel & Blake Masters',
-  'Business & Entrepreneurship',
-  'Membahas cara menciptakan inovasi dan nilai baru yang benar-benar berbeda alih-alih sekadar meniru model bisnis yang sudah ada. Buku ini mengulas pentingnya keunikan produk, keunggulan jangka panjang, serta cara berpikir strategis dalam merancang perusahaan rintisan.',
-  NULL,
-  224,
-  2014,
-  'Crown Business'
-);
+-- 8. HISTORICAL FICTION (10 buku)
+('The Nightingale', 'Kristin Hannah', 'Historical Fiction', 2015, 440, 'St. Martin''s Press', 'Dua saudara perempuan di Prancis menempuh jalan berbeda dalam bertahan hidup dan melawan pendudukan saat Perang Dunia II.', NULL),
+('All the Light We Cannot See', 'Anthony Doerr', 'Historical Fiction', 2014, 531, 'Scribner', 'Kisah gadis tunanetra di Prancis dan pemuda Jerman yang jalannya bersinggungan di tengah kecamuk perang.', NULL),
+('Pachinko', 'Min Jin Lee', 'Historical Fiction', 2017, 490, 'Grand Central Publishing', 'Perjalanan lintas generasi keluarga imigran Korea di Jepang yang menghadapi diskriminasi, kerja keras, dan harapan.', NULL),
+('The Book Thief', 'Markus Zusak', 'Historical Fiction', 2005, 552, 'Picador', 'Di Jerman masa perang, seorang gadis kecil menemukan pelipur lara dan kekuatan kata-kata melalui buku-buku yang ia curi.', NULL),
+('Memoirs of a Geisha', 'Arthur Golden', 'Historical Fiction', 1997, 434, 'Alfred A. Knopf', 'Perjalanan anak desa miskin menapaki kerasnya dunia seni dan tradisi geisha di Kyoto.', NULL),
+('Laut Bercerita', 'Leila S. Chudori', 'Historical Fiction', 2017, 379, 'Kepustakaan Populer Gramedia', 'Mengangkat luka kehilangan, persahabatan aktivis, dan ingatan keluarga di balik pergolakan politik akhir Orde Baru.', NULL),
+('Gadis Pantai', 'Pramoedya Ananta Toer', 'Historical Fiction', 1987, 250, 'Hasta Mitra', 'Potret keteguhan gadis nelayan yang dipaksa masuk ke lingkungan priayi feodal Jawa pada masa kolonial.', NULL),
+('Amba', 'Laksmi Pamuntjak', 'Historical Fiction', 2012, 504, 'Gramedia Pustaka Utama', 'Kisah cinta dan pencarian jejak masa lalu yang bertaut dengan tragedi sejarah Pulau Buru.', NULL),
+('Bumi Manusia', 'Pramoedya Ananta Toer', 'Historical Fiction', 1980, 535, 'Hasta Mitra', 'Perjuangan Minke, pemuda pribumi berpendidikan Belanda, melawan ketidakadilan kolonial dan memperjuangkan martabat manusia.', NULL),
+('The Pillars of the Earth', 'Ken Follett', 'Historical Fiction', 1989, 973, 'Macmillan', 'Pembangunan katedral megah di Inggris abad ke-12 menjadi pusat intrik politik, perang saudara, dan ambisi manusia.', NULL);
