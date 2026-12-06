@@ -6,24 +6,26 @@ require_once __DIR__ . '/includes/covers.php';
 $error = '';
 $success = '';
 
-$selectedBookId = (int) ($_GET['book_id'] ?? $_POST['book_id'] ?? 0);
-$selectedGenre = trim($_GET['genre'] ?? '');
-$searchQuery = trim($_GET['q'] ?? '');
-$sort = ($_GET['sort'] ?? 'top') === 'latest' ? 'latest' : 'top';
-$isAdmin = is_logged_in() && current_user_role() === 'admin';
+// Ambil parameter dari URL
+$selectedBookId = (int) ($_GET['book_id'] ?? $_POST['book_id'] ?? 0); 
+$selectedGenre = trim($_GET['genre'] ?? ''); 
+$searchQuery = trim($_GET['q'] ?? ''); 
+$sort = trim($_GET['sort'] ?? 'top'); // Menerima pilihan sort: top, latest, title_asc, rating_desc, rating_asc
+$isAdmin = is_logged_in() && current_user_role() === 'admin'; 
 
+// Tittle badge & reward message untuk user login
 function get_reviewer_title(int $points): string
 {
     if ($points >= 150) {
-        return 'Master Review';
+        return '👑 Master Review';
     }
     if ($points >= 70) {
-        return 'Kutu Buku';
+        return '⭐ Kutu Buku';
     }
     if ($points >= 30) {
-        return 'Reviewer Aktif';
+        return '🏅 Reviewer Aktif';
     }
-    return 'Pemula';
+    return '📖 Pemula';
 }
 
 function get_reward_message(int $points): string
@@ -49,7 +51,7 @@ function render_star_string(float $rating): string
 
 function get_user_initials(string $name): string
 {
-    $parts = preg_split('/\s+/', trim($name)) ?: [];
+    $parts = preg_split('/\s+/', trim($name)) ?: []; 
     $initials = '';
     foreach ($parts as $part) {
         if ($part !== '') {
@@ -62,6 +64,7 @@ function get_user_initials(string $name): string
     return $initials !== '' ? $initials : 'U';
 }
 
+// Redirect URL builder dengan mempertahankan parameter sort
 $redirectUrl = '/reviewbuku/books.php';
 $queryParams = [];
 if ($selectedBookId > 0) {
@@ -73,14 +76,14 @@ if ($selectedGenre !== '') {
 if ($searchQuery !== '') {
     $queryParams['q'] = $searchQuery;
 }
-if ($sort === 'latest') {
-    $queryParams['sort'] = 'latest';
+if ($sort !== 'top') {
+    $queryParams['sort'] = $sort;
 }
 if (!empty($queryParams)) {
     $redirectUrl .= '?' . http_build_query($queryParams);
 }
 
-// Toggle like / unlike ulasan milik user login (admin tidak ikut me-like)
+// Toggle like / unlike ulasan
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggle_like') {
     require_login();
     if ($isAdmin) {
@@ -118,7 +121,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'toggl
     }
 }
 
-// Hapus ulasan milik user yang sedang login atau dimoderasi oleh admin
+// Hapus ulasan
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_review') {
     require_login();
     $reviewId = (int) ($_POST['review_id'] ?? 0);
@@ -140,7 +143,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delet
     }
 }
 
-// Tambah ulasan baru (khusus user pembaca, bukan admin)
+// Tambah ulasan baru
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_review') {
     require_login();
     if ($isAdmin) {
@@ -195,8 +198,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_r
             if ($searchQuery !== '') {
                 $afterAddParams['q'] = $searchQuery;
             }
-            if ($sort === 'latest') {
-                $afterAddParams['sort'] = 'latest';
+            if ($sort !== 'top') {
+                $afterAddParams['sort'] = $sort;
             }
             header('Location: /reviewbuku/books.php?' . http_build_query($afterAddParams));
             exit;
@@ -204,7 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_r
     }
 }
 
-// Ambil buku: jika book_id dipilih tampilkan 1 detail buku; jika tidak, tampilkan grid ringkas sesuai genre & pencarian
+// Ambil buku dengan filter genre, search, dan logic Sorting
 $whereSql = [];
 $bookParams = [];
 
@@ -227,6 +230,22 @@ if ($selectedBookId > 0) {
 
 $whereClause = !empty($whereSql) ? 'WHERE ' . implode(' AND ', $whereSql) : '';
 
+// Tentukan klausa ORDER BY berdasarkan pilihan sorting
+switch ($sort) {
+    case 'title_asc':
+        $orderBySql = 'ORDER BY b.judul ASC';
+        break;
+    case 'rating_desc':
+        $orderBySql = 'ORDER BY avg_rating DESC, b.id DESC';
+        break;
+    case 'rating_asc':
+        $orderBySql = 'ORDER BY avg_rating ASC, b.id DESC';
+        break;
+    default:
+        $orderBySql = 'ORDER BY b.id DESC'; // Default terbaru
+        break;
+}
+
 $bookQueryStmt = $pdo->prepare(
     "SELECT b.*,
             ROUND(AVG(r.rating), 1) AS avg_rating,
@@ -235,23 +254,21 @@ $bookQueryStmt = $pdo->prepare(
      LEFT JOIN reviews r ON r.book_id = b.id
      {$whereClause}
      GROUP BY b.id
-     ORDER BY b.id DESC"
+     {$orderBySql}"
 );
 $bookQueryStmt->execute($bookParams);
 $books = $bookQueryStmt->fetchAll();
 
-// Hitung jumlah ulasan tiap reviewer untuk title badge
 $reviewerCounts = [];
 foreach ($pdo->query('SELECT user_id, COUNT(*) AS cnt FROM reviews GROUP BY user_id')->fetchAll() as $rc) {
     $reviewerCounts[(int) $rc['user_id']] = (int) $rc['cnt'];
 }
 
-// Ambil ulasan + distribusi rating + jumlah like + status like user aktif (diperlukan saat mode detail buku)
 $reviewsByBook = [];
 $ratingBreakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
 if ($selectedBookId > 0) {
     $currentUserId = is_logged_in() ? (int) $_SESSION['user_id'] : 0;
-    $orderBySql = $sort === 'latest'
+    $orderByReviewSql = $sort === 'latest'
         ? 'ORDER BY r.tanggal DESC, r.id DESC'
         : 'ORDER BY like_count DESC, r.tanggal DESC, r.id DESC';
 
@@ -265,7 +282,7 @@ if ($selectedBookId > 0) {
         LEFT JOIN review_likes rl ON rl.review_id = r.id
         WHERE r.book_id = :book_id
         GROUP BY r.id
-        {$orderBySql}
+        {$orderByReviewSql}
     ";
     $reviewStmt = $pdo->prepare($reviewSql);
     $reviewStmt->execute([
@@ -319,7 +336,7 @@ if ($selectedBookId > 0) {
         .search-pill-form {
             display: flex;
             flex: 1 1 320px;
-            max-width: 480px;
+            max-width: 520px;
             background: var(--card-white);
             border: 1.5px solid var(--border-rose);
             border-radius: 999px;
@@ -383,25 +400,6 @@ if ($selectedBookId > 0) {
             border: 1.5px solid rgba(255, 255, 255, 0.9);
             box-shadow: 0 12px 22px -10px rgba(65, 9, 34, 0.28);
             margin-bottom: 10px;
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .compact-cover-wrap::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                125deg,
-                rgba(255, 255, 255, 0.22) 0%,
-                rgba(255, 255, 255, 0) 48%,
-                rgba(0, 0, 0, 0.12) 100%
-            );
-            pointer-events: none;
-        }
-
-        .compact-book-card:hover .compact-cover-wrap {
-            transform: translateY(-2px);
-            box-shadow: 0 16px 26px -10px rgba(65, 9, 34, 0.34);
         }
 
         .compact-cover-wrap img {
@@ -446,19 +444,6 @@ if ($selectedBookId > 0) {
             background: linear-gradient(155deg, #FFF5F8 0%, #FCE7F3 100%);
             border: 1.5px solid rgba(255, 255, 255, 0.9);
             box-shadow: 0 14px 26px -12px rgba(65, 9, 34, 0.3);
-        }
-
-        .detail-cover-box::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(
-                125deg,
-                rgba(255, 255, 255, 0.22) 0%,
-                rgba(255, 255, 255, 0) 48%,
-                rgba(0, 0, 0, 0.12) 100%
-            );
-            pointer-events: none;
         }
 
         .detail-cover-box img {
@@ -512,10 +497,6 @@ if ($selectedBookId > 0) {
             margin-bottom: 6px;
         }
 
-        .rating-bar-row:last-child {
-            margin-bottom: 0;
-        }
-
         .rating-bar-track {
             height: 8px;
             border-radius: 999px;
@@ -559,13 +540,15 @@ if ($selectedBookId > 0) {
             padding: 4px 8px;
             border-radius: 10px;
             cursor: pointer;
-            transition: transform 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+            box-shadow: 0 4px 0 #e4c5cf, 0 8px 12px -6px rgba(190, 24, 93, 0.25);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, color 0.12s ease;
         }
 
         .star-pick-btn:hover,
         .star-pick-btn.active {
             color: #d83a78;
             border-color: #d83a78;
+            box-shadow: 0 4px 0 #be185d, 0 8px 12px -6px rgba(190, 24, 93, 0.4);
             transform: translateY(-1px);
         }
 
@@ -594,11 +577,6 @@ if ($selectedBookId > 0) {
             padding: 5px 11px;
             font-size: 0.8rem;
             cursor: pointer;
-            transition: filter 0.12s ease;
-        }
-
-        .starter-chip:hover {
-            filter: brightness(0.96);
         }
 
         .reviewer-avatar {
@@ -623,23 +601,6 @@ if ($selectedBookId > 0) {
             flex-wrap: wrap;
         }
 
-        @media (max-width: 720px) {
-            .book-hero-layout,
-            .review-summary-panel {
-                grid-template-columns: 1fr;
-            }
-
-            .detail-cover-box {
-                max-width: 210px;
-            }
-        }
-
-        /* ==========================================================
-           POLISH LAYER (palet warna tidak diubah, hanya variabel lama)
-           Sengaja ditaruh paling bawah agar menimpa style di atasnya.
-           ========================================================== */
-
-        /* ---- Popup "Ulasan Tersimpan" ---- */
         .popup-backdrop {
             position: fixed;
             inset: 0;
@@ -650,8 +611,6 @@ if ($selectedBookId > 0) {
             padding: 20px;
             background: rgba(65, 9, 34, 0.38);
             backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            animation: popFade 0.2s ease-out;
         }
 
         .popup-card {
@@ -663,7 +622,6 @@ if ($selectedBookId > 0) {
             border: 1.5px solid var(--border-rose);
             border-radius: 24px;
             box-shadow: 0 30px 60px -20px rgba(65, 9, 34, 0.45);
-            animation: popRise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.2);
         }
 
         .popup-icon {
@@ -680,139 +638,11 @@ if ($selectedBookId > 0) {
             box-shadow: 0 10px 20px -8px rgba(190, 24, 93, 0.55);
         }
 
-        .popup-card h3 {
-            margin: 0 0 14px;
-            font-size: 1.35rem;
-            line-height: 1.25;
-            color: var(--rose-dark);
-        }
-
-        .popup-card .reward-pill {
-            display: inline-flex;
-            align-items: baseline;
-            gap: 8px;
-            padding: 7px 16px;
-            margin-bottom: 16px;
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-
-        .popup-message {
-            margin: 0 0 18px;
-            font-size: 1rem;
-            line-height: 1.6;
-            font-weight: 500;
-            color: var(--cocoa-text);
-        }
-
-        .popup-detail {
-            margin: 0 0 18px;
-            padding: 10px 14px;
-            font-size: 0.9rem;
-            line-height: 1.5;
-            color: var(--muted-text);
-            background: rgba(219, 39, 119, 0.06);
-            border-radius: 12px;
-        }
-
-        .popup-detail strong {
-            color: var(--cocoa-text);
-        }
-
-        .popup-progress {
-            margin: 0 0 22px;
-            text-align: left;
-        }
-
-        .popup-progress-label {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 6px;
-            font-size: 0.8rem;
-            color: var(--muted-text);
-        }
-
-        .popup-progress-track {
-            height: 8px;
-            border-radius: 999px;
-            background: var(--border-rose);
-            overflow: hidden;
-        }
-
-        .popup-progress-fill {
-            height: 100%;
-            border-radius: 999px;
-            background: var(--rose-pink);
-            animation: popFill 0.8s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-        }
-
-        .popup-card .btn-primary {
-            width: 100%;
-            padding: 12px 20px;
-            font-size: 1rem;
-        }
-
-        @keyframes popFade { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes popRise {
-            from { opacity: 0; transform: translateY(18px) scale(0.96); }
-            to   { opacity: 1; transform: none; }
-        }
-        @keyframes popFill { from { width: 0; } }
-
-        /* ---- Halaman detail buku ---- */
         .detail-card {
             padding: 28px;
             border-radius: 24px;
-        }
-
-        .book-hero-layout {
-            grid-template-columns: 240px minmax(0, 1fr);
-            gap: 32px;
-        }
-
-        .detail-cover-box {
-            position: sticky;
-            top: 20px;
-            border-radius: 16px;
-        }
-
-        .book-hero-layout .book-title {
-            font-size: 2rem !important;
-            line-height: 1.2;
-            margin: 10px 0 4px !important;
-        }
-
-        .book-sinopsis {
-            max-width: 68ch;
-            line-height: 1.75;
-        }
-
-        .meta-chip {
             background: var(--card-white);
             border: 1.5px solid var(--border-rose);
-        }
-
-        .review-summary-panel {
-            background: var(--card-white);
-            border: 1.5px solid var(--border-rose);
-            border-radius: 20px;
-            padding: 22px 26px;
-            gap: 32px;
-        }
-
-        .rating-score-big {
-            font-size: 3rem;
-        }
-
-        .rating-bar-track {
-            height: 10px;
-        }
-
-        .review-list {
-            display: grid;
-            gap: 12px;
-            padding: 0;
-            list-style: none;
         }
 
         .review-item {
@@ -820,102 +650,7 @@ if ($selectedBookId > 0) {
             background: var(--card-white);
             border: 1.5px solid var(--border-rose);
             border-radius: 16px;
-            transition: border-color 0.15s ease;
-        }
-
-        .review-item:hover {
-            border-color: var(--rose-pink);
-        }
-
-        .reviewer-avatar {
-            width: 40px;
-            height: 40px;
-            font-size: 0.9rem;
-        }
-
-        .like-btn {
-            padding: 6px 12px;
-            border-radius: 999px;
-            cursor: pointer;
-            transition: transform 0.12s ease;
-        }
-
-        button.like-btn:active {
-            transform: scale(0.94);
-        }
-
-        .interactive-review-card {
-            padding: 24px;
-            border: 1.5px solid var(--border-rose);
-            border-radius: 20px;
-            background: var(--card-white);
-        }
-
-        .interactive-review-card textarea.form-control {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1.5px solid var(--border-rose);
-            border-radius: 14px;
-            font-family: inherit;
-            font-size: 0.95rem;
-            line-height: 1.6;
-            resize: vertical;
-        }
-
-        .interactive-review-card textarea.form-control:focus {
-            outline: none;
-            border-color: var(--rose-pink);
-            box-shadow: 0 0 0 4px rgba(219, 39, 119, 0.12);
-        }
-
-        /* ---- Aksesibilitas ---- */
-        :focus-visible {
-            outline: 3px solid rgba(219, 39, 119, 0.45);
-            outline-offset: 2px;
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .popup-backdrop, .popup-card, .popup-progress-fill { animation: none; }
-        }
-
-        @media (max-width: 720px) {
-            .book-hero-layout { gap: 20px; }
-            .detail-cover-box { position: static; margin: 0 auto; }
-            .book-hero-layout .book-title { font-size: 1.6rem !important; }
-            .popup-card { padding: 30px 22px 22px; }
-        }
-
-        /* ---- Bintang rating 3D ---- */
-        .star-pick-btn {
-            background: #ffffff;
-            border: 1.5px solid #e4c5cf;
-            color: #cbb2ba;
-            font-size: 1.55rem;
-            line-height: 1;
-            padding: 4px 8px;
-            border-radius: 10px;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #e4c5cf, 0 8px 12px -6px rgba(190, 24, 93, 0.25);
-            transform: translateY(0);
-            transition: transform 0.08s ease, box-shadow 0.08s ease,
-                        color 0.12s ease, border-color 0.12s ease;
-        }
-
-        .star-pick-btn:hover,
-        .star-pick-btn.active {
-            color: #d83a78;
-            border-color: #d83a78;
-            box-shadow: 0 4px 0 #be185d, 0 8px 12px -6px rgba(190, 24, 93, 0.4);
-            transform: translateY(-1px);
-        }
-
-        .star-pick-btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 0 0 #be185d, 0 2px 4px -2px rgba(190, 24, 93, 0.3);
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .star-pick-btn { transition: none; }
+            margin-bottom: 12px;
         }
     </style>
 </head>
@@ -959,20 +694,30 @@ if ($selectedBookId > 0) {
                     </div>
                 </div>
 
+                <!-- FORM PENCARIAN & DROPDOWN SORTING -->
                 <form method="GET" action="/reviewbuku/books.php" class="search-pill-form">
                     <?php if ($selectedGenre !== ''): ?>
                         <input type="hidden" name="genre" value="<?= htmlspecialchars($selectedGenre, ENT_QUOTES, 'UTF-8') ?>">
                     <?php endif; ?>
+
+                    <!-- Dropdown Sorting Baru -->
+                    <select name="sort" class="search-pill-input" style="max-width: 140px; border: none; background: transparent; cursor: pointer;" onchange="this.form.submit()">
+                        <option value="top" <?= ($sort === 'top') ? 'selected' : '' ?>>Terbaru</option>
+                        <option value="title_asc" <?= ($sort === 'title_asc') ? 'selected' : '' ?>>Judul (A-Z)</option>
+                        <option value="rating_desc" <?= ($sort === 'rating_desc') ? 'selected' : '' ?>>Rating Tertinggi</option>
+                        <option value="rating_asc" <?= ($sort === 'rating_asc') ? 'selected' : '' ?>>Rating Terendah</option>
+                    </select>
+
                     <input
                         type="text"
                         name="q"
                         class="search-pill-input"
                         value="<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>"
-                        placeholder="Cari judul buku atau penulis..."
+                        placeholder="Cari judul buku..."
                     >
                     <button type="submit" class="btn-primary" style="padding: 7px 16px;">Cari</button>
-                    <?php if ($searchQuery !== '' || $selectedGenre !== ''): ?>
-                        <a href="/reviewbuku/books.php" class="btn-secondary" style="padding: 7px 12px;">Reset</a>
+                    <?php if ($searchQuery !== '' || $selectedGenre !== '' || $sort !== 'top'): ?>
+                        <a href="/reviewbuku/books.php" class="btn-secondary" style="padding: 7px 12px; text-decoration: none;">Reset</a>
                     <?php endif; ?>
                 </form>
             </div>
@@ -984,6 +729,9 @@ if ($selectedBookId > 0) {
             }
             if ($searchQuery !== '') {
                 $backParams['q'] = $searchQuery;
+            }
+            if ($sort !== 'top') {
+                $backParams['sort'] = $sort;
             }
             $backUrl = '/reviewbuku/books.php' . (!empty($backParams) ? '?' . http_build_query($backParams) : '');
             ?>
@@ -1001,6 +749,7 @@ if ($selectedBookId > 0) {
                         'book_id' => $selectedBookId,
                         'genre' => $selectedGenre !== '' ? $selectedGenre : null,
                         'q' => $searchQuery !== '' ? $searchQuery : null,
+                        'sort' => $sort !== 'top' ? $sort : null,
                     ]));
                     $latestUrl = '/reviewbuku/books.php?' . http_build_query(array_filter([
                         'book_id' => $selectedBookId,
@@ -1037,6 +786,9 @@ if ($selectedBookId > 0) {
                     }
                     if ($searchQuery !== '') {
                         $detailParams['q'] = $searchQuery;
+                    }
+                    if ($sort !== 'top') {
+                        $detailParams['sort'] = $sort;
                     }
                     $detailUrl = '/reviewbuku/books.php?' . http_build_query($detailParams);
                     $hasRating = ($book['avg_rating'] !== null);
@@ -1100,9 +852,6 @@ if ($selectedBookId > 0) {
                             <?php endif; ?>
                             <?php if (!empty($book['jumlah_halaman'])): ?>
                                 <span class="meta-chip"><strong><?= htmlspecialchars((string) $book['jumlah_halaman'], ENT_QUOTES, 'UTF-8') ?></strong> halaman</span>
-                            <?php endif; ?>
-                            <?php if (!empty($book['penerbit'])): ?>
-                                <span class="meta-chip">Penerbit: <strong><?= htmlspecialchars($book['penerbit'], ENT_QUOTES, 'UTF-8') ?></strong></span>
                             <?php endif; ?>
                         </div>
 
@@ -1224,192 +973,26 @@ if ($selectedBookId > 0) {
                                 <button type="button" class="starter-chip" data-snippet="Alurnya rapi dan bikin susah berhenti baca.">+ Alurnya seru</button>
                                 <button type="button" class="starter-chip" data-snippet="Karakter dan pengembangan ceritanya terasa hidup.">+ Karakter kuat</button>
                                 <button type="button" class="starter-chip" data-snippet="Gaya bahasanya mengalir dan mudah dinikmati.">+ Bahasa enak</button>
-                                <button type="button" class="starter-chip" data-snippet="Penuh plot twist dan kejutan di tiap bab.">+ Penuh kejutan</button>
                             </div>
 
                             <textarea id="ulasanTextarea"
                                       name="ulasan"
                                       rows="4"
                                       class="form-control"
-                                      placeholder="Bagikan kesan, alur cerita, karakter favorit, atau pesan yang kamu dapat dari buku ini..."
+                                      placeholder="Bagikan kesan atau alur cerita..."
                                       required
-                                      style="margin-bottom: 10px;"></textarea>
+                                      style="width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--border-rose); margin-bottom: 10px;"></textarea>
 
-                            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
-                                <span id="charCountLabel" class="book-meta" style="margin: 0;">0 karakter</span>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span id="charCountLabel" class="book-meta">0 karakter</span>
                                 <button type="submit" class="btn-primary">Kirim Ulasan</button>
                             </div>
                         </form>
                     </div>
-                <?php elseif ($isAdmin): ?>
-                <?php else: ?>
-                    <p style="margin-top: 16px;"><a href="/reviewbuku/login.php" class="reviewer-link">Login</a> untuk menulis ulasan atau menyukai ulasan pembaca lain.</p>
                 <?php endif; ?>
             </article>
         <?php endif; ?>
     </main>
-
-    <?php if (!empty($_SESSION['review_popup'])): ?>
-        <?php
-            $popupData = $_SESSION['review_popup'];
-            unset($_SESSION['review_popup']);
-            $popupJudul = htmlspecialchars((string) ($popupData['judul'] ?? ''), ENT_QUOTES, 'UTF-8');
-            $popupRating = (int) ($popupData['rating'] ?? 0);
-            $pointsEarned = (int) ($popupData['points_earned'] ?? 10);
-            $totalPoints = (int) ($popupData['total_points'] ?? 0);
-            $popupTitle = htmlspecialchars((string) ($popupData['title'] ?? 'Pemula'), ENT_QUOTES, 'UTF-8');
-            $rewardText = htmlspecialchars((string) ($popupData['reward_text'] ?? 'Terima kasih atas ulasanmu!'), ENT_QUOTES, 'UTF-8');
-
-            // Progres menuju gelar berikutnya (30 / 70 / 150 poin)
-            $tiers = [30 => 'Reviewer Aktif', 70 => 'Kutu Buku', 150 => 'Master Review'];
-            $prevAt = 0;
-            $nextAt = null;
-            $nextName = '';
-            foreach ($tiers as $at => $tierName) {
-                if ($totalPoints < $at) {
-                    $nextAt = $at;
-                    $nextName = $tierName;
-                    break;
-                }
-                $prevAt = $at;
-            }
-            $progressPct = $nextAt ? (int) round((($totalPoints - $prevAt) / ($nextAt - $prevAt)) * 100) : 100;
-        ?>
-        <div id="reviewPopup" class="popup-backdrop" role="dialog" aria-modal="true" aria-labelledby="popupHeading">
-            <div class="popup-card">
-                <div class="popup-icon" aria-hidden="true">♥</div>
-                <h3 id="popupHeading">Ulasan tersimpan!</h3>
-
-                <div class="reward-pill">
-                  <span>+<?= $pointsEarned ?> poin</span>
-                 </div>
-
-                <p class="popup-message"><?= $rewardText ?></p>
-
-                <p class="popup-detail">
-                    Kamu memberi <strong><?= $popupRating ?>/5</strong> untuk <strong><?= $popupJudul ?></strong>.
-                    Gelarmu sekarang: <strong><?= $popupTitle ?></strong>.
-                </p>
-
-                <?php if ($nextAt): ?>
-                    <div class="popup-progress">
-                        <div class="popup-progress-label">
-                            <span>Menuju <?= htmlspecialchars($nextName, ENT_QUOTES, 'UTF-8') ?></span>
-                            <span><?= $totalPoints ?>/<?= $nextAt ?> poin</span>
-                        </div>
-                        <div class="popup-progress-track">
-                            <div class="popup-progress-fill" style="width: <?= $progressPct ?>%;"></div>
-                        </div>
-                    </div>
-                <?php endif; ?>
-
-                <button type="button" class="btn-primary" id="popupCloseBtn"
-                        onclick="document.getElementById('reviewPopup').style.display='none';">
-                    Kembali ke katalog
-                </button>
-            </div>
-        </div>
-        <script>
-            // Tutup popup dengan Esc atau klik area gelap
-            (function () {
-                var pop = document.getElementById('reviewPopup');
-                if (!pop) return;
-                document.addEventListener('keydown', function (e) {
-                    if (e.key === 'Escape') pop.style.display = 'none';
-                });
-                pop.addEventListener('click', function (e) {
-                    if (e.target === pop) pop.style.display = 'none';
-                });
-                var btn = document.getElementById('popupCloseBtn');
-                if (btn) btn.focus();
-            })();
-
-            // Confetti reward: turun dari atas layar tiap kali ulasan berhasil dikirim
-            (function () {
-                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-                var canvas = document.createElement('canvas');
-                canvas.setAttribute('aria-hidden', 'true');
-                canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1001;';
-                document.body.appendChild(canvas);
-                var ctx = canvas.getContext('2d');
-                var dpr = Math.min(window.devicePixelRatio || 1, 2);
-                var W = 0, H = 0;
-
-                function resize() {
-                    W = window.innerWidth;
-                    H = window.innerHeight;
-                    canvas.width = W * dpr;
-                    canvas.height = H * dpr;
-                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                }
-                resize();
-                window.addEventListener('resize', resize);
-
-                // Warna diambil dari palet yang sudah ada di halaman
-                var colors = ['#DB2777', '#BE185D', '#F472B6', '#FBCFE8', '#F59E0B', '#FDE9D2', '#3D6B47'];
-                var pieces = [];
-
-                function spawn(count, delay) {
-                    for (var i = 0; i < count; i++) {
-                        pieces.push({
-                            x: Math.random() * W,
-                            y: -20 - Math.random() * H * 0.5,   // mulai di atas layar
-                            w: 6 + Math.random() * 8,
-                            h: 8 + Math.random() * 10,
-                            round: Math.random() < 0.25,
-                            color: colors[(Math.random() * colors.length) | 0],
-                            vy: 2.2 + Math.random() * 3.2,
-                            vx: (Math.random() - 0.5) * 1.6,
-                            sway: Math.random() * Math.PI * 2,
-                            swaySpeed: 0.03 + Math.random() * 0.05,
-                            rot: Math.random() * Math.PI * 2,
-                            rotSpeed: (Math.random() - 0.5) * 0.25,
-                            startAt: performance.now() + delay
-                        });
-                    }
-                }
-
-                spawn(110, 0);      // gelombang pertama
-                spawn(70, 700);     // gelombang kedua, lebih tipis
-
-                function frame(now) {
-                    ctx.clearRect(0, 0, W, H);
-                    var alive = 0;
-                    for (var i = 0; i < pieces.length; i++) {
-                        var p = pieces[i];
-                        if (now < p.startAt) { alive++; continue; }
-                        p.sway += p.swaySpeed;
-                        p.x += p.vx + Math.sin(p.sway) * 1.1;
-                        p.y += p.vy;
-                        p.rot += p.rotSpeed;
-                        if (p.y < H + 30) {
-                            alive++;
-                            ctx.save();
-                            ctx.translate(p.x, p.y);
-                            ctx.rotate(p.rot);
-                            ctx.fillStyle = p.color;
-                            if (p.round) {
-                                ctx.beginPath();
-                                ctx.arc(0, 0, p.w / 2, 0, Math.PI * 2);
-                                ctx.fill();
-                            } else {
-                                ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-                            }
-                            ctx.restore();
-                        }
-                    }
-                    if (alive > 0) {
-                        requestAnimationFrame(frame);
-                    } else {
-                        window.removeEventListener('resize', resize);
-                        canvas.remove();
-                    }
-                }
-                requestAnimationFrame(frame);
-            })();
-        </script>
-    <?php endif; ?>
 
     <script>
         (function () {
@@ -1434,14 +1017,6 @@ if ($selectedBookId > 0) {
                 starBtns.forEach(function (btn) {
                     const s = Number(btn.getAttribute('data-star'));
                     btn.classList.toggle('active', s <= val);
-                    if (s === val) {
-                        btn.animate(
-                            [{ transform: 'translateY(4px) scale(0.9)' },
-                             { transform: 'translateY(-3px) scale(1.15)' },
-                             { transform: 'translateY(0) scale(1)' }],
-                            { duration: 260, easing: 'ease-out' }
-                        );
-                    }
                 });
                 if (starCaption && starLabels[val]) {
                     starCaption.textContent = starLabels[val];
@@ -1460,17 +1035,14 @@ if ($selectedBookId > 0) {
                     const snippet = chip.getAttribute('data-snippet') || '';
                     const current = textarea.value.trim();
                     textarea.value = current === '' ? snippet : current + ' ' + snippet;
-                    textarea.dispatchEvent(new Event('input'));
                     textarea.focus();
                 });
             });
 
             if (textarea && charCountLabel) {
-                const updateCount = function () {
+                textarea.addEventListener('input', function () {
                     charCountLabel.textContent = textarea.value.length + ' karakter';
-                };
-                textarea.addEventListener('input', updateCount);
-                updateCount();
+                });
             }
         })();
     </script>

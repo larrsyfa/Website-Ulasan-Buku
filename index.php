@@ -12,14 +12,14 @@ $allBooks = $allBooksStmt->fetchAll();
 // Kumpulkan daftar genre unik
 $genreNames = [];
 foreach ($allBooks as $b) {
-    $g = trim((string) ($b['genre'] ?? ''));
+    $g = trim((string) ($b['genre'] ?? '')); // Ambil genre dari setiap buku, jika kosong maka dianggap "Umum"
     if ($g === '') {
         $g = 'Umum';
     }
     $genreNames[$g] = $g;
 }
 
-if ($searchQuery !== '') {
+if ($searchQuery !== '') { //mengecek apakah ada query pencarian
     $qLower = mb_strtolower($searchQuery);
 
     // Cek apakah kata kunci persis atau jelas merujuk ke nama genre
@@ -30,7 +30,7 @@ if ($searchQuery !== '') {
             break;
         }
     }
-    if ($matchedGenre === null) {
+    if ($matchedGenre === null) { // Jika tidak ada kecocokan persis, coba cek apakah ada genre yang mengandung kata kunci
         foreach ($genreNames as $g) {
             if (mb_stripos($g, $searchQuery) !== false) {
                 $matchedGenre = $g;
@@ -42,13 +42,13 @@ if ($searchQuery !== '') {
     // Jika bukan pencarian genre, arahkan langsung ke katalog / detail buku
     if ($matchedGenre === null) {
         $exactTitleMatches = [];
-        foreach ($allBooks as $b) {
-            if (mb_strtolower(trim((string) ($b['judul'] ?? ''))) === $qLower) {
+        foreach ($allBooks as $b) { 
+            if (mb_strtolower(trim((string) ($b['judul'] ?? ''))) === $qLower) { 
                 $exactTitleMatches[] = $b;
             }
         }
 
-        if (count($exactTitleMatches) === 1) {
+        if (count($exactTitleMatches) === 1) { // Jika ada satu judul buku yang persis cocok, langsung arahkan ke halaman detail buku tersebut
             header('Location: /reviewbuku/books.php?book_id=' . (int) $exactTitleMatches[0]['id']);
             exit;
         }
@@ -61,41 +61,41 @@ if ($searchQuery !== '') {
 // Susun grup genre (hanya dipakai saat tidak redirect atau saat mencari genre)
 $booksForCards = $allBooks;
 if ($searchQuery !== '') {
-    $booksForCards = array_values(array_filter($allBooks, function ($b) use ($searchQuery) {
+    $booksForCards = array_values(array_filter($allBooks, function ($b) use ($searchQuery) { // Filter buku yang cocok dengan kata kunci pencarian di judul, penulis, atau genre
         $judul = (string) ($b['judul'] ?? '');
         $penulis = (string) ($b['penulis'] ?? '');
         $genre = (string) ($b['genre'] ?? '');
-        return mb_stripos($judul, $searchQuery) !== false
+        return mb_stripos($judul, $searchQuery) !== false //mengecek apakah kata kunci ada 
             || mb_stripos($penulis, $searchQuery) !== false
             || mb_stripos($genre, $searchQuery) !== false;
     }));
 }
 
-$genreGroups = [];
+$genreGroups = []; // Susun buku per genre untuk ditampilkan di halaman beranda
 foreach ($allBooks as $b) {
     $genreName = trim((string) ($b['genre'] ?? ''));
     if ($genreName === '') {
         $genreName = 'Umum';
     }
-    if (!isset($genreGroups[$genreName])) {
-        $genreGroups[$genreName] = [
+    if (!isset($genreGroups[$genreName])) { // Jika genre belum ada di array, buat entri baru
+        $genreGroups[$genreName] = [ //menyimpan nama genre dan daftar buku preview
             'name' => $genreName,
             'previews' => [],
         ];
     }
 }
 
-foreach ($booksForCards as $b) {
+foreach ($booksForCards as $b) { // Ambil buku yang cocok dengan pencarian untuk ditampilkan di kartu genre
     $genreName = trim((string) ($b['genre'] ?? ''));
     if ($genreName === '') {
         $genreName = 'Umum';
     }
-    if (isset($genreGroups[$genreName]) && count($genreGroups[$genreName]['previews']) < 3) {
+    if (isset($genreGroups[$genreName]) && count($genreGroups[$genreName]['previews']) < 3) { // Batasi hanya 3 buku preview per genre
         $genreGroups[$genreName]['previews'][] = $b;
     }
 }
 
-ksort($genreGroups, SORT_NATURAL | SORT_FLAG_CASE);
+ksort($genreGroups, SORT_NATURAL | SORT_FLAG_CASE); // Urutkan genre secara alfabetis, kecuali jika ada genre favorit user yang login, maka genre favorit akan ditampilkan di atas
 
 // Prioritaskan genre favorit user jika login dan tabel user_genres tersedia
 $favGenres = [];
@@ -103,16 +103,16 @@ if (is_logged_in()) {
     try {
         $favStmt = $pdo->prepare('SELECT genre FROM user_genres WHERE user_id = :uid');
         $favStmt->execute(['uid' => (int) $_SESSION['user_id']]);
-        $favGenres = $favStmt->fetchAll(PDO::FETCH_COLUMN);
+        $favGenres = $favStmt->fetchAll(PDO::FETCH_COLUMN); // Ambil genre favorit user dari tabel user_genres
     } catch (Throwable $e) {
         $favGenres = [];
     }
 }
 
-if (!empty($favGenres) && !empty($genreGroups)) {
+if (!empty($favGenres) && !empty($genreGroups)) { // Jika ada genre favorit user, urutkan genreGroups sehingga genre favorit muncul di atas
     $favSet = array_map('mb_strtolower', array_map('trim', $favGenres));
     uksort($genreGroups, function ($a, $b) use ($favSet) {
-        $aFav = in_array(mb_strtolower(trim((string) $a)), $favSet, true) ? 0 : 1;
+        $aFav = in_array(mb_strtolower(trim((string) $a)), $favSet, true) ? 0 : 1; //mengecek apakah genre $a ada di daftar genre favorit user
         $bFav = in_array(mb_strtolower(trim((string) $b)), $favSet, true) ? 0 : 1;
         if ($aFav !== $bFav) {
             return $aFav <=> $bFav;

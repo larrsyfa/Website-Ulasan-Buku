@@ -4,28 +4,29 @@ require_once __DIR__ . '/includes/auth.php';
 
 $error = '';
 
-if (is_logged_in()) {
+if (is_logged_in()) { // Jika pengguna sudah login, arahkan ke halaman yang sesuai
     $role = $_SESSION['role'] ?? 'user';
     if ($role === 'admin') {
         header('Location: /reviewbuku/admin/books.php');
         exit;
     }
     if (empty($_SESSION['onboarding_done'])) {
-        header('Location: /reviewbuku/onboarding.php');
+        header('Location: /reviewbuku/onboarding.php'); 
         exit;
     }
     header('Location: /reviewbuku/index.php');
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = trim($_POST['email'] ?? '');
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { // Memproses form login
+    $email = trim($_POST['email'] ?? ''); // Mengambil email dari form, jika tidak ada maka default ke string kosong
     $password = $_POST['password'] ?? '';
 
+    // Validasi input
     if ($email === '' || $password === '') {
         $error = 'Email dan password wajib diisi.';
     } else {
-        $stmt = $pdo->prepare(
+        $stmt = $pdo->prepare( // untuk cetak biru query sql sblm nilai dimasukkan agar aman dari sql injection
             'SELECT id, nama, email, password, role, onboarding_done
              FROM users
              WHERE email = :email
@@ -34,27 +35,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch();
 
-        if ($user && password_verify($password, $user['password'])) {
-            session_regenerate_id(true);
-            $_SESSION['user_id'] = (int) $user['id'];
+        if ($user && password_verify($password, $user['password'])) { // Jika pengguna ditemukan dan password cocok
+            session_regenerate_id(true); // Mengamankan sesi dengan membuat ID sesi baru
+            $_SESSION['user_id'] = (int) $user['id']; // Menyimpan ID pengguna 
             $_SESSION['nama'] = $user['nama'];
             $_SESSION['role'] = $user['role'] ?? 'user';
-            $_SESSION['onboarding_done'] = (int) ($user['onboarding_done'] ?? 0);
+            $_SESSION['onboarding_done'] = (int) ($user['onboarding_done'] ?? 0); // Menyimpan status onboarding pengguna
 
             if ($_SESSION['role'] === 'admin') {
-                header('Location: /reviewbuku/admin/books.php');
+                header('Location: /reviewbuku/admin/books.php'); // Jika pengguna adalah admin, arahkan ke halaman admin
                 exit;
             }
 
             if ($_SESSION['onboarding_done'] === 0) {
-                header('Location: /reviewbuku/onboarding.php');
+                header('Location: /reviewbuku/onboarding.php'); // Jika pengguna belum menyelesaikan onboarding, arahkan ke halaman onboarding
                 exit;
             }
 
-            header('Location: /reviewbuku/index.php');
+            header('Location: /reviewbuku/index.php'); // Jika pengguna adalah user biasa dan sudah menyelesaikan onboarding, arahkan ke halaman utama
             exit;
         } else {
-            $error = 'Email atau password tidak sesuai.';
+            $error = 'Email atau password tidak sesuai.'; // Jika pengguna tidak ditemukan atau password tidak cocok, tampilkan pesan error
         }
     }
 }

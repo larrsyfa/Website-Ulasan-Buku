@@ -6,28 +6,46 @@ require_once __DIR__ . '/includes/avatars.php';
 function get_reviewer_title(int $points): string
 {
     if ($points >= 150) {
-        return 'Master Review';
+        return '👑 Master Review';
     }
     if ($points >= 70) {
-        return 'Kutu Buku';
+        return '⭐ Kutu Buku';
     }
     if ($points >= 30) {
-        return 'Reviewer Aktif';
+        return '🏅 Reviewer Aktif';
     }
-    return 'Pemula';
+    return '📖 Pemula';
+}
+
+/** Aturan title: 1 ulasan = 10 poin. */
+function get_tiers(): array
+{
+    return [
+        ['title' => '📖 Pemula', 'min' => 0, 'max' => 29, 'reviews' => '0-2 ulasan',
+         'msg' => 'Semua pembaca hebat juga pernah mulai dari sini. Yuk, lanjutkan ulasan pertamamu!'],
+
+        ['title' => '🏅 Reviewer Aktif', 'min' => 30, 'max' => 69, 'reviews' => '3-6 ulasan',
+         'msg' => 'Wah, mulai rajin berbagi cerita! Sudah ada beberapa buku yang kamu ulas, nih.'],
+
+        ['title' => '⭐ Kutu Buku', 'min' => 70, 'max' => 149, 'reviews' => '7-14 ulasan',
+         'msg' => 'Sepertinya membaca sudah jadi bagian dari keseharianmu. Ulasanmu makin banyak, keren!'],
+
+        ['title' => '👑 Master Review', 'min' => 150, 'max' => null, 'reviews' => '15+ ulasan',
+         'msg' => 'Bukan kaleng-kaleng! Sudah banyak cerita yang kamu bagikan. Gelar ini memang pantas buatmu!'],
+    ];
 }
 
 /**
- * Info progres menuju title berikutnya (untuk progress bar).
- * Mengembalikan [nextTitle|null, nextThreshold|null, percent].
+- Info progres menuju title berikutnya (untuk progress bar).
+- Mengembalikan [nextTitle|null, nextThreshold|null, percent].
  */
 function get_title_progress(int $points): array
 {
     $tiers = [
-        ['Pemula', 0],
-        ['Reviewer Aktif', 30],
-        ['Kutu Buku', 70],
-        ['Master Review', 150],
+        ['📖 Pemula', 0],
+        ['🏅 Reviewer Aktif', 30],
+        ['⭐ Kutu Buku', 70],
+        ['👑 Master Review', 150],
     ];
     for ($i = count($tiers) - 1; $i >= 0; $i--) {
         if ($points >= $tiers[$i][1]) {
@@ -41,24 +59,6 @@ function get_title_progress(int $points): array
         }
     }
     return [null, null, 0];
-}
-
-/** Aturan title: 1 ulasan = 10 poin. */
-function get_tiers(): array
-{
-    return [
-        ['title' => 'Pemula', 'min' => 0, 'max' => 29, 'reviews' => '0-2 ulasan',
-         'msg' => 'Semua pembaca hebat juga pernah mulai dari sini. Yuk, lanjutkan ulasan pertamamu!'],
-
-        ['title' => 'Reviewer Aktif', 'min' => 30, 'max' => 69, 'reviews' => '3-6 ulasan',
-         'msg' => 'Wah, mulai rajin berbagi cerita! Sudah ada beberapa buku yang kamu ulas, nih.'],
-
-        ['title' => 'Kutu Buku', 'min' => 70, 'max' => 149, 'reviews' => '7-14 ulasan',
-         'msg' => 'Sepertinya membaca sudah jadi bagian dari keseharianmu. Ulasanmu makin banyak, keren!'],
-
-        ['title' => 'Master Review', 'min' => 150, 'max' => null, 'reviews' => '15+ ulasan',
-         'msg' => 'Bukan kaleng-kaleng! Sudah banyak cerita yang kamu bagikan. Gelar ini memang pantas buatmu!'],
-    ];
 }
 
 function get_title_message(string $title): string
@@ -131,7 +131,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'updat
 $userReviews = [];
 $totalReviews = 0;
 $totalPoints = 0;
-$reviewerTitle = 'Pemula';
+$reviewerTitle = '📖 Pemula';
 $nextTitle = null;
 $tierMessage = '';
 $reviewsLeft = 0;
@@ -200,6 +200,25 @@ $openEditPanel = ($_SERVER['REQUEST_METHOD'] === 'POST');
             display: flex;
             justify-content: center;
             margin-bottom: 10px;
+        }
+
+        /* Tag badge gelar di samping nama */
+        .profile-name-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .name-level-pill {
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: #fdf4f6;
+            color: #b82b62;
+            border: 1.5px solid #edd6dd;
+            padding: 3px 10px;
+            border-radius: 999px;
+            vertical-align: middle;
         }
 
         /* Tombol aksi kecil: mewarisi warna teks, hanya garis tepi tipis */
@@ -354,22 +373,10 @@ $openEditPanel = ($_SERVER['REQUEST_METHOD'] === 'POST');
         #pane-avatar label:hover { transform: translateY(-3px) scale(1.04); filter: drop-shadow(0 8px 6px rgba(0,0,0,.18)); }
         #pane-avatar label:has(input:checked) { transform: translateY(-3px) scale(1.06); filter: drop-shadow(0 8px 8px color-mix(in srgb, var(--pf-accent, currentColor) 55%, transparent)); }
 
-        /* Title, pesan, aturan poin */
+        /* Title, pesan */
         .pf-tier-msg {
             margin: 0 0 12px; padding: 8px 12px; width: 100%; font-size: .95rem;
             border-left: 3px solid var(--pf-accent, currentColor); border-radius: 0 10px 10px 0;
-            background: color-mix(in srgb, var(--pf-accent, currentColor) 8%, transparent);
-        }
-        .pf-rules { margin: 0 0 8px; font-size: .9rem; width: 100%; }
-        .pf-rules summary { cursor: pointer; width: fit-content; opacity: .9; }
-        .pf-rules summary:hover { opacity: 1; text-decoration: underline; }
-        .pf-rules ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
-        .pf-rules li {
-            display: flex; justify-content: space-between; gap: 12px; padding: 6px 10px; border-radius: 10px;
-            border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-        }
-        .pf-rules li.is-current {
-            font-weight: bold; border-color: var(--pf-accent, currentColor);
             background: color-mix(in srgb, var(--pf-accent, currentColor) 8%, transparent);
         }
         .pf-progress-bar { background: linear-gradient(90deg, color-mix(in srgb, var(--pf-accent, currentColor) 65%, white), var(--pf-accent, currentColor)) !important; }
@@ -423,7 +430,13 @@ $openEditPanel = ($_SERVER['REQUEST_METHOD'] === 'POST');
                     </div>
                 </div>
 
-                <h1 class="hero-title" style="margin: 0;"><?= htmlspecialchars($profileUser['nama'], ENT_QUOTES, 'UTF-8') ?></h1>
+                <!-- Nama & Tag Badge Gelar di samping nama -->
+                <div class="profile-name-badge">
+                    <h1 class="hero-title" style="margin: 0;"><?= htmlspecialchars($profileUser['nama'], ENT_QUOTES, 'UTF-8') ?></h1>
+                    <?php if (!$isAdminProfile): ?>
+                        <span class="name-level-pill"><?= htmlspecialchars($reviewerTitle, ENT_QUOTES, 'UTF-8') ?></span>
+                    <?php endif; ?>
+                </div>
 
                 <?php if (!$isAdminProfile): ?>
                     <p class="hero-subtitle pf-bio-center" id="bioText">
@@ -442,11 +455,11 @@ $openEditPanel = ($_SERVER['REQUEST_METHOD'] === 'POST');
 
             <?php if (!$isAdminProfile): ?>
                 <div class="pf-title-section">
+                    <!-- Baris Statistik -->
                     <div class="pf-stats-row">
                         <div class="book-meta" style="display: inline-block; margin: 0;">
                             <strong data-count-to="<?= $totalReviews ?>"><?= $totalReviews ?></strong> Ulasan •
-                            <strong data-count-to="<?= $totalPoints ?>"><?= $totalPoints ?></strong> Poin •
-                            Title: <strong><?= htmlspecialchars($reviewerTitle, ENT_QUOTES, 'UTF-8') ?></strong>
+                            <strong data-count-to="<?= $totalPoints ?>"><?= $totalPoints ?></strong> Poin
                         </div>
                     </div>
 
@@ -459,21 +472,6 @@ $openEditPanel = ($_SERVER['REQUEST_METHOD'] === 'POST');
                             <div class="pf-progress-bar" data-percent="<?= $titlePercent ?>"></div>
                         </div>
                     </div>
-
-                    <details class="pf-rules">
-                        <summary>Lihat title</summary>
-                        <ul>
-                            <?php foreach (get_tiers() as $tier): ?>
-                                <li class="<?= $tier['title'] === $reviewerTitle ? 'is-current' : '' ?>">
-                                    <span><?= htmlspecialchars($tier['title'], ENT_QUOTES, 'UTF-8') ?></span>
-                                    <span>
-                                        <?= $tier['max'] === null ? $tier['min'] . '+ poin' : $tier['min'] . '–' . $tier['max'] . ' poin' ?>
-                                        (<?= $tier['reviews'] ?>)
-                                    </span>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </details>
                 </div>
             <?php endif; ?>
 

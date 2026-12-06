@@ -7,8 +7,8 @@ if (!is_logged_in()) {
     exit;
 }
 
-$userId = (int) ($_SESSION['user_id'] ?? 0);
-$userRole = $_SESSION['user_role'] ?? 'user';
+$userId = (int) ($_SESSION['user_id'] ?? 0); //mengambil user_id dari session, jika tidak ada maka default ke 0
+$userRole = $_SESSION['user_role'] ?? 'user'; //mengambil user_role dari session, jika tidak ada maka default ke 'user'
 
 // Admin tidak perlu menjalani alur onboarding pembaca
 if ($userRole === 'admin') {
@@ -16,13 +16,13 @@ if ($userRole === 'admin') {
     exit;
 }
 
-$error = '';
+$error = ''; 
 $currentYear = (int) date('Y');
 
 // Ambil data pengguna saat ini
-$userStmt = $pdo->prepare('SELECT id, nama, reading_goal, onboarding_done FROM users WHERE id = :id LIMIT 1');
+$userStmt = $pdo->prepare('SELECT id, nama, reading_goal, onboarding_done FROM users WHERE id = :id LIMIT 1'); 
 $userStmt->execute(['id' => $userId]);
-$currentUser = $userStmt->fetch();
+$currentUser = $userStmt->fetch(); 
 
 if (!$currentUser) {
     header('Location: /reviewbuku/logout.php');
@@ -45,11 +45,11 @@ $selectedGenres = $savedGenreStmt->fetchAll(PDO::FETCH_COLUMN);
 
 $readingGoal = $currentUser['reading_goal'] !== null ? (int) $currentUser['reading_goal'] : 12;
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? 'save';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { //mengecek apakah form telah disubmit
+    $action = $_POST['action'] ?? 'save'; //menentukan aksi yang diambil, default ke 'save'
 
-    if ($action === 'skip') {
-        $skipStmt = $pdo->prepare('UPDATE users SET onboarding_done = 1 WHERE id = :id');
+    if ($action === 'skip') { //mengecek apakah pengguna memilih untuk melewati onboarding
+        $skipStmt = $pdo->prepare('UPDATE users SET onboarding_done = 1 WHERE id = :id'); //menandai onboarding sebagai selesai
         $skipStmt->execute(['id' => $userId]);
         $_SESSION['onboarding_done'] = 1;
 
@@ -75,9 +75,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Filter hanya genre yang valid dari katalog
     $validGenres = [];
-    foreach ($postedGenres as $g) {
+    foreach ($postedGenres as $g) { //mengecek setiap genre yang dipilih oleh pengguna
         $gStr = trim((string) $g);
-        if (in_array($gStr, $availableGenres, true) && !in_array($gStr, $validGenres, true)) {
+        if (in_array($gStr, $availableGenres, true) && !in_array($gStr, $validGenres, true)) { // memastikan genre valid dan tidak duplikat
             $validGenres[] = $gStr;
         }
     }
@@ -85,20 +85,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($error === '') {
         $pdo->beginTransaction();
         try {
-            $updateUserStmt = $pdo->prepare(
+            $updateUserStmt = $pdo->prepare( //menyimpan target membaca dan menandai onboarding sebagai selesai
                 'UPDATE users
                  SET reading_goal = :reading_goal, onboarding_done = 1
                  WHERE id = :id'
             );
-            $updateUserStmt->execute([
-                'reading_goal' => $parsedGoal,
+            $updateUserStmt->execute([ 
+                'reading_goal' => $parsedGoal, //menyimpan target membaca yang telah divalidasi
                 'id' => $userId,
             ]);
 
-            $deleteGenresStmt = $pdo->prepare('DELETE FROM user_genres WHERE user_id = :user_id');
+            $deleteGenresStmt = $pdo->prepare('DELETE FROM user_genres WHERE user_id = :user_id'); //menghapus genre favorit lama sebelum menyimpan yang baru
             $deleteGenresStmt->execute(['user_id' => $userId]);
 
-            if (!empty($validGenres)) {
+            if (!empty($validGenres)) { //menyimpan genre favorit baru ke database
                 $insertGenreStmt = $pdo->prepare(
                     'INSERT INTO user_genres (user_id, genre) VALUES (:user_id, :genre)'
                 );
@@ -115,13 +115,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             header('Location: /reviewbuku/index.php');
             exit;
-        } catch (Throwable $e) {
-            $pdo->rollBack();
+        } catch (Throwable $e) { //menangani kesalahan saat menyimpan preferensi onboarding
+            $pdo->rollBack(); //mengembalikan perubahan jika terjadi kesalahan
             $error = 'Terjadi kesalahan saat menyimpan preferensi onboarding.';
         }
     }
 
-    $readingGoal = $parsedGoal ?? 12;
+    $readingGoal = $parsedGoal ?? 12; 
     $selectedGenres = $validGenres;
 }
 ?>

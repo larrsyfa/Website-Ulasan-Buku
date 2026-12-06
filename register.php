@@ -8,17 +8,17 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $error = '';
 
-if (is_logged_in()) {
-    header('Location: /reviewbuku/index.php');
+if (is_logged_in()) { // Jika pengguna sudah login, arahkan ke halaman yang sesuai
+    header('Location: /reviewbuku/index.php'); 
     exit;
 }
 
 // Token CSRF sederhana
 if (empty($_SESSION['csrf_register'])) {
-    $_SESSION['csrf_register'] = bin2hex(random_bytes(32));
+    $_SESSION['csrf_register'] = bin2hex(random_bytes(32)); // Token CSRF untuk formulir pendaftaran
 }
 
-function is_strong_password(string $password): bool
+function is_strong_password(string $password): bool // Fungsi untuk memeriksa kekuatan password
 {
     return strlen($password) >= 8
         && preg_match('/[A-Z]/', $password) === 1
@@ -27,11 +27,11 @@ function is_strong_password(string $password): bool
         && preg_match('/[^A-Za-z0-9]/', $password) === 1;
 }
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nama = trim($_POST['nama'] ?? '');
-    $email = strtolower(trim($_POST['email'] ?? ''));
-    $password = $_POST['password'] ?? '';
-    $passwordConfirm = $_POST['password_confirm'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { 
+    $nama = trim($_POST['nama'] ?? ''); //agar nama tidak memiliki spasi di awal atau akhir
+    $email = strtolower(trim($_POST['email'] ?? '')); //untuk email, agar tidak ada spasi di awal atau akhir dan semua huruf menjadi huruf kecil
+    $password = $_POST['password'] ?? ''; //password tidak di-trim karena spasi bisa menjadi bagian dari password
+    $passwordConfirm = $_POST['password_confirm'] ?? ''; // konfirmasi password juga tidak di-trim karena spasi bisa menjadi bagian dari password
     $token = $_POST['csrf'] ?? '';
 
     if (!hash_equals($_SESSION['csrf_register'], $token)) {
@@ -56,29 +56,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Email sudah terdaftar. Silakan gunakan email lain atau login.';
         } else {
             try {
-                $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
-                $insertStmt = $pdo->prepare(
-                    'INSERT INTO users (nama, email, password, role, onboarding_done)
+                $hashedPassword = password_hash($password, PASSWORD_DEFAULT); // Hash password sebelum disimpan ke database
+                $insertStmt = $pdo->prepare( // Menyimpan data pengguna baru ke database
+                    'INSERT INTO users (nama, email, password, role, onboarding_done) 
                      VALUES (:nama, :email, :password, :role, 0)'
                 );
-                $insertStmt->execute([
+                $insertStmt->execute([ 
                     'nama' => $nama,
                     'email' => $email,
                     'password' => $hashedPassword,
                     'role' => 'user',
                 ]);
 
-                $newUserId = (int) $pdo->lastInsertId();
+                $newUserId = (int) $pdo->lastInsertId(); // Mendapatkan ID pengguna baru yang baru saja dibuat
 
-                session_regenerate_id(true);
-                unset($_SESSION['csrf_register']);
+                session_regenerate_id(true); 
+                unset($_SESSION['csrf_register']); //
 
                 // Set session login agar user baru bisa langsung masuk ke alur onboarding
-                $_SESSION['user_id'] = $newUserId;
+                $_SESSION['user_id'] = $newUserId; 
                 $_SESSION['user_nama'] = $nama;
                 $_SESSION['user_email'] = $email;
-                $_SESSION['user_role'] = 'user';
-                $_SESSION['onboarding_done'] = 0;
+                $_SESSION['user_role'] = 'user'; 
+                $_SESSION['onboarding_done'] = 0; // menandai bahwa pengguna baru belum menyelesaikan onboarding
 
                 header('Location: /reviewbuku/onboarding.php');
                 exit;
